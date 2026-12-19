@@ -7,7 +7,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/libraries")
-@CrossOrigin
 public class LibraryController {
     private final LibraryRepository repository;
     public LibraryController(LibraryRepository repository) { this.repository = repository; }
