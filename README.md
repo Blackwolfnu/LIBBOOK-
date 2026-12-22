@@ -8,6 +8,15 @@ A beginner-friendly full-stack library discovery demo built with Next.js, React,
 - Search books by title or author and check available copies
 - Responsive interface for desktop and mobile
 
+- Email + password accounts (sign up, email confirmation, sign in, sign out, forgot/reset password, account page) powered by Supabase Auth
+
+## Accounts setup (Supabase dashboard)
+1. **Authentication → Providers → Email**: keep it enabled. "Confirm email" can be on (recommended) or off.
+2. **Authentication → URL Configuration**: set *Site URL* to your app URL (e.g. `http://localhost:3000`) and add `http://localhost:3000/auth/callback` (and your production URL's `/auth/callback`) to *Redirect URLs*.
+3. Optional: set `NEXT_PUBLIC_SITE_URL` in `.env.local` so email links always use that URL.
+
+Pages: `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/account` (signed-in only). `src/proxy.ts` refreshes the session cookie and redirects guests away from `/account`.
+
 ## Technology stack
 - Next.js
 - React
