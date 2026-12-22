@@ -71,7 +71,11 @@ export default function BookChecker() {
                 <div className="book-row" key={book.id}>
                   <strong>{book.title}</strong>
                   <span>By {book.author}</span>
-                  <br />
+                  <div className="book-library">
+                    <span>{book.library.name}, {book.library.city}</span>
+                    <span>{book.library.address}</span>
+                    <span>Hours: {book.library.openingHours}</span>
+                  </div>
                   <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
                     {book.availableCopies > 0
                       ? `${book.availableCopies} copies available`

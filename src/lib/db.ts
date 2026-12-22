@@ -18,13 +18,23 @@ function mapLibrary(row: LibraryRow): Library {
   };
 }
 
-function mapBook(row: BookRow): Book {
+type BookWithLibraryRow = BookRow & {
+  libraries: LibraryRow | LibraryRow[] | null;
+};
+
+function mapBook(row: BookWithLibraryRow): Book {
+  const libraryRow = Array.isArray(row.libraries) ? row.libraries[0] : row.libraries;
+  if (!libraryRow) {
+    throw new Error(`Book ${row.id} has no associated library.`);
+  }
+
   return {
     id: row.id,
     title: row.title,
     author: row.author,
     libraryId: row.library_id,
     availableCopies: row.available_copies,
+    library: mapLibrary(libraryRow),
   };
 }
 
@@ -90,7 +100,9 @@ export async function findBooks(query = "", libraryId?: number): Promise<Book[]>
   const supabase = getSupabaseClient();
   let request = supabase
     .from("books")
-    .select("id, title, author, library_id, available_copies")
+    .select(
+      "id, title, author, library_id, available_copies, libraries(id, name, city, address, opening_hours)",
+    )
     .order("id", { ascending: true });
 
   if (libraryId != null) {

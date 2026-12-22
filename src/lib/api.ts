@@ -19,6 +19,7 @@ export type Book = {
   author: string;
   libraryId: number;
   availableCopies: number;
+  library: Library;
 };
 
 async function request<T>(url: string): Promise<T> {
