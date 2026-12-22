@@ -1,7 +1,5 @@
 import { findSeatsByLibraryId } from "@/lib/db";
 
-export const runtime = "nodejs";
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ libraryId: string }> },
@@ -9,9 +7,15 @@ export async function GET(
   const { libraryId } = await params;
   const id = Number(libraryId);
 
-  if (!Number.isInteger(id)) {
+  if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ error: "Invalid library id." }, { status: 400 });
   }
 
-  return Response.json(findSeatsByLibraryId(id));
+  try {
+    const seats = await findSeatsByLibraryId(id);
+    return Response.json(seats);
+  } catch (error) {
+    console.error("Error fetching seats:", error);
+    return Response.json({ error: "Unable to load seats." }, { status: 500 });
+  }
 }

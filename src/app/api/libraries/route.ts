@@ -1,9 +1,14 @@
 import { findLibraries } from "@/lib/db";
 
-export const runtime = "nodejs";
-
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const search = searchParams.get("search") ?? "";
-  return Response.json(findLibraries(search));
+
+  try {
+    const libraries = await findLibraries(search);
+    return Response.json(libraries);
+  } catch (error) {
+    console.error("Error fetching libraries:", error);
+    return Response.json({ error: "Unable to load libraries." }, { status: 500 });
+  }
 }

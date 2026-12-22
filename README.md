@@ -1,6 +1,6 @@
 # LIBBOOK – Library Tracking Application
 
-A beginner-friendly full-stack library discovery demo built with Next.js, React, TypeScript, and SQLite.
+A beginner-friendly full-stack library discovery demo built with Next.js, React, TypeScript, and Supabase (PostgreSQL).
 
 ## Features
 - Search sample libraries by name or city
@@ -12,16 +12,29 @@ A beginner-friendly full-stack library discovery demo built with Next.js, React,
 - Next.js
 - React
 - TypeScript
-- SQLite in-memory database
+- Supabase (PostgreSQL)
 
 ## Requirements
 Install:
 1. Node.js 20.9 or later
+2. A Supabase project
 
 Check installation in a terminal:
 ```bash
 node -version
 npm -version
+```
+
+## Database setup
+Schema migrations and sample seed SQL live in `supabase/`:
+- [supabase/migrations/20261222095139_create_libbook_schema.sql](supabase/migrations/20261222095139_create_libbook_schema.sql) – creates `libraries`, `books`, and `seats` tables with foreign keys, constraints, indexes, read-only public grants, and RLS policies.
+- [supabase/seed.sql](supabase/seed.sql) – idempotently seeds the sample libraries, books, and seats.
+
+## Environment variables
+Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key:
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
 ```
 
 ## Run the application
@@ -37,8 +50,6 @@ npm run dev
 ```
 5. Open `http://localhost:3000` in your browser.
 
-The application inserts sample libraries, seats and books into an in-memory SQLite database each time it starts. Changes are not retained after the server stops.
-
 ## API endpoints
 - `GET /api/libraries` – list all sample libraries
 - `GET /api/libraries?search=Tirupati` – search by library name or city
@@ -50,4 +61,4 @@ The application inserts sample libraries, seats and books into an in-memory SQLi
 This is a demonstration project with sample data. It does not connect to real library systems, use live GPS to locate nearby libraries, reserve seats, or authenticate real users. The seat and book availability shown is seeded demo data. Update the sample records and implement real integrations before describing those capabilities as live features.
 
 ## Suggested GitHub repository description
-A full-stack library discovery demo built with Next.js and SQLite, featuring library search, seat availability display and book lookup.
+A full-stack library discovery demo built with Next.js and Supabase, featuring library search, seat availability display and book lookup.

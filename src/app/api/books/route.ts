@@ -1,19 +1,24 @@
 import { findBooks } from "@/lib/db";
 
-export const runtime = "nodejs";
-
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("query") ?? "";
   const libraryIdParam = searchParams.get("libraryId");
 
-  if (libraryIdParam != null && libraryIdParam !== "") {
-    const libraryId = Number(libraryIdParam);
-    if (!Number.isInteger(libraryId)) {
-      return Response.json({ error: "Invalid library id." }, { status: 400 });
+  try {
+    if (libraryIdParam != null && libraryIdParam !== "") {
+      const libraryId = Number(libraryIdParam);
+      if (!Number.isInteger(libraryId) || libraryId <= 0) {
+        return Response.json({ error: "Invalid library id." }, { status: 400 });
+      }
+      const books = await findBooks("", libraryId);
+      return Response.json(books);
     }
-    return Response.json(findBooks("", libraryId));
-  }
 
-  return Response.json(findBooks(query));
+    const books = await findBooks(query);
+    return Response.json(books);
+  } catch (error) {
+    console.error("Error fetching books:", error);
+    return Response.json({ error: "Unable to load books." }, { status: 500 });
+  }
 }
