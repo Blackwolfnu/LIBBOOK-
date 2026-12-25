@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { fetchSeats, type Library, type Seat } from "@/lib/api";
 
@@ -67,17 +68,30 @@ export default function SeatFinder({ libraries, libraryStatus }: SeatFinderProps
           {error ? error : null}
           {!error && seats ? (
             <>
-              <strong>
-                {available} of {seats.length} seats available
-              </strong>
-              <div className="seat-grid">
-                {seats.map((seat) => (
-                  <div className={`seat ${seat.available ? "available" : ""}`} key={seat.id}>
-                    {seat.seatCode}
+              {selectedId ? (
+                <p>
+                  <Link href={`/libraries/${selectedId}`}>Open this library</Link>
+                </p>
+              ) : null}
+              {seats.length === 0 ? (
+                <p>Seat information is not available for this library yet.</p>
+              ) : (
+                <strong>
+                  {available} of {seats.length} seats available
+                </strong>
+              )}
+              {seats.length > 0 ? (
+                <>
+                  <div className="seat-grid">
+                    {seats.map((seat) => (
+                      <div className={`seat ${seat.available ? "available" : ""}`} key={seat.id}>
+                        {seat.seatCode}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              <p className="legend">Green: available &nbsp; Pink: occupied</p>
+                  <p className="legend">Green: available &nbsp; Pink: occupied</p>
+                </>
+              ) : null}
             </>
           ) : null}
           {!error && !seats ? message : null}

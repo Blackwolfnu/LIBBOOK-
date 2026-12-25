@@ -3,7 +3,8 @@
 A beginner-friendly full-stack library discovery demo built with Next.js, React, TypeScript, and Supabase (PostgreSQL).
 
 ## Features
-- Search sample libraries by name or city
+- Search real public libraries in Tirupati and Chittoor by name or city
+- Open Google Maps directions to each library
 - View sample seat availability for each library
 - Search books by title or author and check available copies
 - Responsive interface for desktop and mobile
@@ -37,7 +38,10 @@ npm -version
 ## Database setup
 Schema migrations and sample seed SQL live in `supabase/`:
 - [supabase/migrations/20261222095139_create_libbook_schema.sql](supabase/migrations/20261222095139_create_libbook_schema.sql) – creates `libraries`, `books`, and `seats` tables with foreign keys, constraints, indexes, read-only public grants, and RLS policies.
-- [supabase/seed.sql](supabase/seed.sql) – idempotently seeds the sample libraries, books, and seats.
+- [supabase/migrations/20261225140000_real_library_locations.sql](supabase/migrations/20261225140000_real_library_locations.sql) – adds map coordinates and replaces the sample library names with Tirupati Regional Library, Tirupati Central Library, and Chittoor District Central Library.
+- [supabase/seed.sql](supabase/seed.sql) – seeds those libraries, plus sample books and seats. Run it after both migrations.
+
+If the live database still shows the old sample names, run the second migration in the Supabase SQL editor. The app can only read library rows, so it cannot rename them itself.
 
 ## Environment variables
 Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key:
@@ -67,7 +71,7 @@ npm run dev
 - `GET /api/books?query=Java` – search by title or author
 
 ## Important project scope
-This is a demonstration project with sample data. It does not connect to real library systems, use live GPS to locate nearby libraries, reserve seats, or authenticate real users. The seat and book availability shown is seeded demo data. Update the sample records and implement real integrations before describing those capabilities as live features.
+Library names, addresses, and map pins are the real public libraries in Tirupati and Chittoor. Seat counts and book copies are still sample data. The app does not reserve seats or connect to a live library catalogue. Accounts use Supabase Auth.
 
 ## Suggested GitHub repository description
 A full-stack library discovery demo built with Next.js and Supabase, featuring library search, seat availability display and book lookup.

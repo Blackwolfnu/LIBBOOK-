@@ -56,6 +56,8 @@ export type Database = {
           city: string;
           created_at: string;
           id: number;
+          latitude: number | null;
+          longitude: number | null;
           name: string;
           opening_hours: string;
         };
@@ -65,6 +67,8 @@ export type Database = {
           city: string;
           created_at?: string;
           id?: never;
+          latitude?: number | null;
+          longitude?: number | null;
           name: string;
           opening_hours: string;
         };
@@ -73,6 +77,8 @@ export type Database = {
           city?: string;
           created_at?: string;
           id?: never;
+          latitude?: number | null;
+          longitude?: number | null;
           name?: string;
           opening_hours?: string;
         };

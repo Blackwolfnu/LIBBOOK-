@@ -1,7 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 import type { Library } from "@/lib/api";
+import {
+  formatLibraryPlace,
+  getOpenStatus,
+  mapsDirectionsUrl,
+  openStatusLabel,
+} from "@/lib/library";
 
 type LibrarySearchProps = {
   libraries: Library[];
@@ -48,16 +55,27 @@ export default function LibrarySearch({
           <p className="muted">No libraries found. Try another city or name.</p>
         ) : null}
         {status === "ready"
-          ? libraries.map((library) => (
-              <article className="library-card" key={library.id}>
-                <h3>{library.name}</h3>
-                <p>
-                  📍 {library.address}, {library.city}
-                </p>
-                <p>Opening hours: {library.openingHours}</p>
-                <span className="tag">Library</span>
-              </article>
-            ))
+          ? libraries.map((library) => {
+              const statusLabel = openStatusLabel(getOpenStatus(library.openingHours));
+              return (
+                <article className="library-card" key={library.id}>
+                  <Link href={`/libraries/${library.id}`}>
+                    <h3>{library.name}</h3>
+                    <p>{formatLibraryPlace(library)}</p>
+                    <p>Opening hours: {library.openingHours}</p>
+                    <span className="tag">{statusLabel}</span>
+                  </Link>
+                  <a
+                    className="directions-link"
+                    href={mapsDirectionsUrl(library)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Get directions
+                  </a>
+                </article>
+              );
+            })
           : null}
       </div>
     </section>

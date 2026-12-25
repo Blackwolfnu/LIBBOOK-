@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { fetchBooks, type Book } from "@/lib/api";
+import { formatCopyCount } from "@/lib/library";
 
 export default function BookChecker() {
   const [query, setQuery] = useState("");
@@ -72,14 +74,13 @@ export default function BookChecker() {
                   <strong>{book.title}</strong>
                   <span>By {book.author}</span>
                   <div className="book-library">
-                    <span>{book.library.name}, {book.library.city}</span>
-                    <span>{book.library.address}</span>
+                    <Link href={`/libraries/${book.library.id}`}>
+                      {book.library.name}, {book.library.city}
+                    </Link>
                     <span>Hours: {book.library.openingHours}</span>
                   </div>
                   <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
-                    {book.availableCopies > 0
-                      ? `${book.availableCopies} copies available`
-                      : "Currently unavailable"}
+                    {formatCopyCount(book.availableCopies)}
                   </span>
                 </div>
               ))

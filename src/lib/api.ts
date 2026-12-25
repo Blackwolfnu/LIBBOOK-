@@ -4,6 +4,8 @@ export type Library = {
   city: string;
   address: string;
   openingHours: string;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export type Seat = {
