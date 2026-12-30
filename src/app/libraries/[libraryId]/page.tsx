@@ -6,6 +6,7 @@ import LibraryBooks from "@/components/LibraryBooks";
 import SeatBoard from "@/components/SeatBoard";
 import type { Book, Booking, Library, Seat } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import { BookingError, findBooks, findLibraryById, findSeatsByLibraryId, findUserBookings } from "@/lib/db";
 import {
   formatLibraryPlace,
@@ -25,17 +26,17 @@ function parseLibraryId(value: string): number | null {
 export async function generateMetadata({ params }: LibraryPageProps): Promise<Metadata> {
   const { libraryId } = await params;
   const id = parseLibraryId(libraryId);
-  if (id == null) return { title: "Library not found | LIBBOOK" };
+  if (id == null) return { title: `Library not found | ${BRAND_NAME}` };
 
   try {
     const library = await findLibraryById(id);
-    if (!library) return { title: "Library not found | LIBBOOK" };
+    if (!library) return { title: `Library not found | ${BRAND_NAME}` };
     return {
-      title: `${library.name} | LIBBOOK`,
+      title: `${library.name} | ${BRAND_NAME}`,
       description: `Hours, seats, and books at ${library.name} in ${library.city}.`,
     };
   } catch {
-    return { title: "Library | LIBBOOK" };
+    return { title: `Library | ${BRAND_NAME}` };
   }
 }
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import EmptyState from "@/components/EmptyState";
 import type { Library } from "@/lib/api";
 import {
   formatLibraryPlace,
@@ -34,7 +35,7 @@ export default function LibrarySearch({
     <section className="section" id="libraries">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">DISCOVER</p>
+          <p className="eyebrow">SCAN</p>
           <h2>Find nearby libraries</h2>
         </div>
         <p>Search by library name or city.</p>
@@ -52,7 +53,10 @@ export default function LibrarySearch({
         {status === "loading" ? <p className="muted">Loading libraries...</p> : null}
         {status === "error" ? <p className="muted">{error}</p> : null}
         {status === "ready" && libraries.length === 0 ? (
-          <p className="muted">No libraries found. Try another city or name.</p>
+          <EmptyState
+            title="No libraries on the radar"
+            text="Try another city or library name."
+          />
         ) : null}
         {status === "ready"
           ? libraries.map((library) => {

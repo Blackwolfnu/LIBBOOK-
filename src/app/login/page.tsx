@@ -4,8 +4,9 @@ import { login } from "@/app/actions/auth";
 import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
 import { safeNextPath } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Sign in | LIBBOOK" };
+export const metadata: Metadata = { title: `Sign in | ${BRAND_NAME}` };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
@@ -17,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <AuthShell
       eyebrow="WELCOME BACK"
       title="Sign in"
-      description="Sign in to manage your LIBBOOK account."
+      description="Sign in to manage your Book-Radar account."
       notice={
         linkError
           ? {
@@ -30,7 +31,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <>
           <Link href="/forgot-password">Forgot your password?</Link>
           <span>
-            New to LIBBOOK? <Link href="/signup">Create an account</Link>
+            New to Book-Radar? <Link href="/signup">Create an account</Link>
           </span>
         </>
       }

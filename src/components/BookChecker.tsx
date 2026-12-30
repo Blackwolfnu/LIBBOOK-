@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import EmptyState from "@/components/EmptyState";
 import { bookBook, fetchBooks, type Book } from "@/lib/api";
 import { copiesAfterReserve, formatCopyCount } from "@/lib/library";
 
@@ -137,7 +138,10 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
                 </div>
               ))
             : null}
-          {!error && (!books || books.length === 0) ? message : null}
+          {!error && books && books.length === 0 ? (
+            <EmptyState title="No matching books" text="Try another title or author." />
+          ) : null}
+          {!error && !books ? message : null}
           {reserveStatus ? (
             <p className={`seat-status ${reserveStatus.kind}`} role="status">
               {reserveStatus.text}{" "}

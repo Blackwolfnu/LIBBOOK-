@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { logout } from "@/app/actions/auth";
+import BrandLogo from "@/components/BrandLogo";
 
 type SiteHeaderProps = {
   signedIn: boolean;
@@ -39,9 +40,7 @@ export default function SiteHeader({ signedIn, displayName, email }: SiteHeaderP
 
   return (
     <header className={`topbar${open ? " nav-open" : ""}`}>
-      <Link className="brand" href="/" onClick={closeMenu}>
-        <span className="brand-mark">L</span> LIBBOOK
-      </Link>
+      <BrandLogo onClick={closeMenu} />
 
       <button
         type="button"

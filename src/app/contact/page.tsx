@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 export const metadata: Metadata = {
-  title: "Contact us | LIBBOOK",
-  description: `Contact LIBBOOK at ${CONTACT_EMAIL} for questions about libraries, seats, books, or your account.`,
+  title: `Contact us | ${BRAND_NAME}`,
+  description: `Contact Book-Radar at ${CONTACT_EMAIL} for questions about libraries, seats, books, or your account.`,
 };
 
 export default async function ContactPage() {
@@ -21,7 +22,7 @@ export default async function ContactPage() {
           <span>to help.</span>
         </h1>
         <p className="library-place about-lead">
-          Questions about libraries, seats, books, or your LIBBOOK account? Write to us and we will
+          Questions about libraries, seats, books, or your Book-Radar account? Write to us and we will
           get back to you.
         </p>
         <div className="about-hero-actions">
@@ -29,7 +30,7 @@ export default async function ContactPage() {
             Email {CONTACT_EMAIL}
           </a>
           <Link className="secondary-btn about-secondary" href="/about">
-            About LIBBOOK
+            About Book-Radar
           </Link>
         </div>
       </section>
@@ -45,7 +46,7 @@ export default async function ContactPage() {
         <div className="about-access">
           <article className="library-card contact-card">
             <p className="eyebrow">EMAIL</p>
-            <h3>Write to LIBBOOK</h3>
+            <h3>Write to Book-Radar</h3>
             <p>Use this address for support, feedback, or account questions.</p>
             <a className="contact-email" href={CONTACT_MAILTO}>
               {CONTACT_EMAIL}
@@ -60,7 +61,7 @@ export default async function ContactPage() {
             <ul className="contact-list">
               <li>The library name, if your question is about a visit</li>
               <li>The book title or seat number, if a booking looks wrong</li>
-              <li>The email on your LIBBOOK account, if you are signed in</li>
+              <li>The email on your Book-Radar account, if you are signed in</li>
             </ul>
             {user ? (
               <Link className="directions-link" href="/account">

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 export const metadata: Metadata = {
-  title: "About | LIBBOOK",
+  title: `About | ${BRAND_NAME}`,
   description:
-    "Learn how LIBBOOK helps you discover libraries in Tirupati and Chittoor, check seats and books, and keep a booking history.",
+    "Learn how Book-Radar helps you discover libraries in Tirupati and Chittoor, check seats and books, and keep a booking history.",
 };
 
 const features = [
@@ -14,16 +16,19 @@ const features = [
     eyebrow: "DISCOVER",
     title: "Find nearby libraries",
     text: "Search Tirupati Regional Library, Tirupati Central Library, and Chittoor District Central Library by name or city, then open directions.",
+    image: "/brand/feature-libraries.svg",
   },
   {
     eyebrow: "PLAN YOUR VISIT",
     title: "Check seats and books",
     text: "See sample seat availability and look up titles by book name or author before you travel.",
+    image: "/brand/feature-seats.svg",
   },
   {
     eyebrow: "YOUR ACTIVITY",
     title: "Book and keep a history",
     text: "Sign in to reserve a seat or a book, then review current bookings and past visits with times.",
+    image: "/brand/feature-books.svg",
   },
 ];
 
@@ -52,14 +57,14 @@ export default async function AboutPage() {
   return (
     <article className="about-page">
       <section className="library-hero about-hero">
-        <p className="eyebrow">ABOUT LIBBOOK</p>
+        <p className="eyebrow">ABOUT BOOK-RADAR</p>
         <h1>
-          Making library
+          Scan the shelves.
           <br />
-          <span>discovery simpler.</span>
+          <span>Find your next visit.</span>
         </h1>
         <p className="library-place about-lead">
-          LIBBOOK helps readers in Tirupati and Chittoor find a library, check a seat or a title,
+          Book-Radar helps readers in Tirupati and Chittoor find a library, check a seat or a title,
           and keep track of bookings in one calm place.
         </p>
         <div className="about-hero-actions">
@@ -89,6 +94,14 @@ export default async function AboutPage() {
         <div className="cards">
           {features.map((feature) => (
             <article className="library-card" key={feature.title}>
+              <Image
+                className="feature-art"
+                src={feature.image}
+                alt=""
+                width={72}
+                height={72}
+                unoptimized
+              />
               <p className="eyebrow">{feature.eyebrow}</p>
               <h3>{feature.title}</h3>
               <p>{feature.text}</p>
@@ -102,7 +115,7 @@ export default async function AboutPage() {
           <p className="eyebrow">HOW IT WORKS</p>
           <h2>Start as a guest. Sign in when you are ready.</h2>
           <p className="muted">
-            You can use LIBBOOK before creating an account. Signing in unlocks reservations and a
+            You can use Book-Radar before creating an account. Signing in unlocks reservations and a
             personal booking history.
           </p>
         </div>
@@ -174,7 +187,7 @@ export default async function AboutPage() {
         <h2>Real places, sample availability</h2>
         <p className="muted">
           Library names, addresses, and map pins are the real public libraries in Tirupati and
-          Chittoor. Seat counts and book copies are sample data for this demo. LIBBOOK does not
+          Chittoor. Seat counts and book copies are sample data for this demo. Book-Radar does not
           connect to a live library catalogue.
         </p>
         <div className="about-hero-actions">
@@ -189,7 +202,7 @@ export default async function AboutPage() {
 
       <section className="section about-section about-note">
         <p className="eyebrow">CONTACT US</p>
-        <h2>Need help with LIBBOOK?</h2>
+        <h2>Need help with Book-Radar?</h2>
         <p className="muted">
           Email us at{" "}
           <a className="contact-email" href={CONTACT_MAILTO}>

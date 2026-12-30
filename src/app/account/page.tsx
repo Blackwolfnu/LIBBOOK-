@@ -4,8 +4,9 @@ import { logout, updateProfile } from "@/app/actions/auth";
 import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
 import { requireUser } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "My account | LIBBOOK" };
+export const metadata: Metadata = { title: `My account | ${BRAND_NAME}` };
 
 export default async function AccountPage({ searchParams }: PageProps<"/account">) {
   const user = await requireUser("/account");

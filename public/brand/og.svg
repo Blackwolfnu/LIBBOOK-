@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B1F33"/>
+  <circle cx="860" cy="315" r="250" stroke="#1AA6A6" stroke-opacity="0.18" stroke-width="3"/>
+  <circle cx="860" cy="315" r="180" stroke="#1AA6A6" stroke-opacity="0.28" stroke-width="3"/>
+  <circle cx="860" cy="315" r="110" stroke="#7FE0D8" stroke-opacity="0.45" stroke-width="3"/>
+  <path d="M860 315 L860 65 A250 250 0 0 1 1108 283 Z" fill="#1AA6A6" fill-opacity="0.16"/>
+  <path d="M860 315 L1108 283" stroke="#7FE0D8" stroke-width="4"/>
+  <rect x="72" y="168" width="128" height="128" rx="30" fill="#123049"/>
+  <circle cx="136" cy="236" r="46" stroke="#1AA6A6" stroke-opacity="0.4" stroke-width="2"/>
+  <circle cx="136" cy="236" r="30" stroke="#1AA6A6" stroke-opacity="0.7" stroke-width="2"/>
+  <path d="M136 236 L136 190 A46 46 0 0 1 179 220 Z" fill="#1AA6A6" fill-opacity="0.3"/>
+  <path d="M110 248c8.8-7.2 17.4-8.4 26-3.4 8.6-5 17.2-3.8 26 3.4v18.2c-8.6-6.4-17.2-7.4-26-2.6-8.8-4.8-17.4-3.8-26 2.6V248Z" fill="#F4F1EA"/>
+  <circle cx="168" cy="208" r="6.5" fill="#E8A317"/>
+  <text x="220" y="248" fill="#F4F1EA" font-family="Georgia, serif" font-size="72" font-weight="700">Book-Radar</text>
+  <text x="76" y="360" fill="#7FE0D8" font-family="Arial, sans-serif" font-size="28">Scan libraries. Find a seat. Track a title.</text>
+  <text x="76" y="410" fill="#D5DDD8" font-family="Arial, sans-serif" font-size="22">Tirupati and Chittoor library discovery</text>
+  <circle cx="860" cy="315" r="10" fill="#E8A317"/>
+  <circle cx="980" cy="210" r="14" fill="#E8A317"/>
+  <circle cx="760" cy="430" r="12" fill="#E8A317"/>
+</svg>

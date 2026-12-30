@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Book-Radar mark">
+  <rect width="128" height="128" rx="30" fill="#F4F1EA"/>
+  <circle cx="64" cy="66" r="46" stroke="#1AA6A6" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="64" cy="66" r="33" stroke="#1AA6A6" stroke-opacity="0.55" stroke-width="2"/>
+  <circle cx="64" cy="66" r="20" stroke="#0E7C7C" stroke-opacity="0.85" stroke-width="2"/>
+  <path d="M64 66 L64 20 A46 46 0 0 1 107.2 50.4 Z" fill="#1AA6A6" fill-opacity="0.22"/>
+  <path d="M64 66 L107.2 50.4" stroke="#0E7C7C" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M38 78.5c8.8-7.2 17.4-8.4 26-3.4 8.6-5 17.2-3.8 26 3.4v18.2c-8.6-6.4-17.2-7.4-26-2.6-8.8-4.8-17.4-3.8-26 2.6V78.5Z" fill="#0B1F33"/>
+  <path d="M64 75.1v19.2" stroke="#F4F1EA" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M44 82.4c6.2-4.2 12.4-4.8 18.4-1.8" stroke="#7FE0D8" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M84 82.4c-6.2-4.2-12.4-4.8-18.4-1.8" stroke="#7FE0D8" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="96" cy="38" r="6.5" fill="#E8A317"/>
+  <circle cx="96" cy="38" r="11" stroke="#E8A317" stroke-opacity="0.45" stroke-width="2"/>
+</svg>

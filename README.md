@@ -1,4 +1,4 @@
-# LIBBOOK – Library Tracking Application
+# Book-Radar – Library Tracking Application
 
 A beginner-friendly full-stack library discovery demo built with Next.js, React, TypeScript, and Supabase (PostgreSQL).
 

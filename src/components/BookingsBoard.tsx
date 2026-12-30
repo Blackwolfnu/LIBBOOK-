@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import EmptyState from "@/components/EmptyState";
 import { endBooking, type Booking, type Library } from "@/lib/api";
 import { formatBookingTime } from "@/lib/library";
 
@@ -124,11 +125,14 @@ export default function BookingsBoard({
       ) : null}
 
       {filtered.length === 0 ? (
-        <p className="muted">
-          {view === "active"
-            ? "No active seat or book bookings in this view."
-            : "No booking history in this view yet."}
-        </p>
+        <EmptyState
+          title={view === "active" ? "Nothing active on the radar" : "No history yet"}
+          text={
+            view === "active"
+              ? "No active seat or book bookings in this view."
+              : "No booking history in this view yet."
+          }
+        />
       ) : (
         <div className="booking-list">
           {filtered.map((booking) => (

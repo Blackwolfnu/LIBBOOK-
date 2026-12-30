@@ -3,13 +3,14 @@ import Link from "next/link";
 import { signup } from "@/app/actions/auth";
 import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
+import { BRAND_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Create account | LIBBOOK" };
+export const metadata: Metadata = { title: `Create account | ${BRAND_NAME}` };
 
 export default function SignupPage() {
   return (
     <AuthShell
-      eyebrow="JOIN LIBBOOK"
+      eyebrow="JOIN BOOK-RADAR"
       title="Create your account"
       description="Use your email address. We'll send a link to confirm it."
       footer={

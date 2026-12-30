@@ -3,8 +3,9 @@ import Link from "next/link";
 import { requestPasswordReset } from "@/app/actions/auth";
 import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
+import { BRAND_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Reset password | LIBBOOK" };
+export const metadata: Metadata = { title: `Reset password | ${BRAND_NAME}` };
 
 export default function ForgotPasswordPage() {
   return (

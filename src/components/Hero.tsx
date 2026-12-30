@@ -1,26 +1,32 @@
+import Image from "next/image";
+
 export default function Hero() {
   return (
     <section className="hero">
       <div className="hero-copy">
-        <p className="eyebrow">YOUR SPACE. YOUR STORIES.</p>
+        <p className="eyebrow">SCAN. FIND. READ.</p>
         <h1>
-          Find a place.
+          Find a library.
           <br />
-          <span>Get lost in a book.</span>
+          <span>Lock in a seat or a title.</span>
         </h1>
         <p className="hero-text">
-          Discover libraries, book a seat or a title, and review your booking history.
+          Book-Radar scans libraries in Tirupati and Chittoor so you can check seats, track books,
+          and keep your booking history in one place.
         </p>
         <a className="primary-btn" href="#libraries">
-          Explore libraries
+          Scan nearby libraries
         </a>
       </div>
-      <div className="hero-art" aria-label="Illustration of books and a reading space">
-        <div className="sun"></div>
-        <div className="book book-one"></div>
-        <div className="book book-two"></div>
-        <div className="book book-three"></div>
-        <div className="plant">✦</div>
+      <div className="hero-art">
+        <Image
+          src="/brand/generated-hero.webp"
+          alt="A library reading desk with a radar scan and location pins"
+          width={1152}
+          height={864}
+          sizes="(max-width: 1100px) 100vw, 45vw"
+          preload
+        />
       </div>
     </section>
   );

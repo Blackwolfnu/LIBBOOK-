@@ -3,9 +3,10 @@ import Link from "next/link";
 import BookingsBoard from "@/components/BookingsBoard";
 import type { Booking, Library } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import { BookingError, findLibraries, findUserBookings } from "@/lib/db";
 
-export const metadata: Metadata = { title: "My bookings | LIBBOOK" };
+export const metadata: Metadata = { title: `My bookings | ${BRAND_NAME}` };
 
 function parseLibraryId(value: string | string[] | undefined): number | null {
   const raw = Array.isArray(value) ? value[0] : value;

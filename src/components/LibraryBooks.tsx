@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import EmptyState from "@/components/EmptyState";
 import { bookBook, type Book } from "@/lib/api";
 import { copiesAfterReserve, formatCopyCount } from "@/lib/library";
 
@@ -46,7 +47,12 @@ export default function LibraryBooks({ books, signedIn }: LibraryBooksProps) {
   }
 
   if (items.length === 0) {
-    return <p className="muted">No books are listed for this library yet.</p>;
+    return (
+      <EmptyState
+        title="No titles listed yet"
+        text="No books are listed for this library yet."
+      />
+    );
   }
 
   return (

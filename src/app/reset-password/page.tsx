@@ -4,8 +4,9 @@ import { updatePassword } from "@/app/actions/auth";
 import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
 import { getCurrentUser } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Choose a new password | LIBBOOK" };
+export const metadata: Metadata = { title: `Choose a new password | ${BRAND_NAME}` };
 
 export default async function ResetPasswordPage() {
   // Arrive here from the emailed reset link, which signs the user in briefly.
