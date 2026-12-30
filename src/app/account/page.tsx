@@ -26,6 +26,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       notice={passwordUpdated ? { kind: "success", text: "Your password was updated." } : null}
       footer={
         <>
+          <Link href="/bookings">View my bookings</Link>
           <Link href="/reset-password">Change password</Link>
           <form action={logout}>
             <button type="submit" className="link-btn">

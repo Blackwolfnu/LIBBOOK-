@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import SeatBoard from "@/components/SeatBoard";
 import { fetchSeats, type Library, type Seat } from "@/lib/api";
 
 type SeatFinderProps = {
   libraries: Library[];
   libraryStatus: "loading" | "ready" | "error";
+  signedIn: boolean;
 };
 
-export default function SeatFinder({ libraries, libraryStatus }: SeatFinderProps) {
+export default function SeatFinder({ libraries, libraryStatus, signedIn }: SeatFinderProps) {
   const [selectedId, setSelectedId] = useState("");
   const [seats, setSeats] = useState<Seat[] | null>(null);
   const [message, setMessage] = useState("Seat availability will appear here.");
@@ -41,14 +43,14 @@ export default function SeatFinder({ libraries, libraryStatus }: SeatFinderProps
     }
   }
 
-  const available = seats?.filter((seat) => seat.available).length ?? 0;
-
   return (
     <section className="section split-section" id="seats">
       <div>
         <p className="eyebrow">PLAN YOUR VISIT</p>
         <h2>Seat finder</h2>
-        <p className="muted">Choose a library to see its sample seat availability.</p>
+        <p className="muted">
+          Choose a library, then click an available seat to book it. Sign in to keep a timed history.
+        </p>
       </div>
       <div className="tool-panel">
         <label htmlFor="seatLibrary">Select library</label>
@@ -73,24 +75,14 @@ export default function SeatFinder({ libraries, libraryStatus }: SeatFinderProps
                   <Link href={`/libraries/${selectedId}`}>Open this library</Link>
                 </p>
               ) : null}
-              {seats.length === 0 ? (
-                <p>Seat information is not available for this library yet.</p>
-              ) : (
-                <strong>
-                  {available} of {seats.length} seats available
-                </strong>
-              )}
-              {seats.length > 0 ? (
-                <>
-                  <div className="seat-grid">
-                    {seats.map((seat) => (
-                      <div className={`seat ${seat.available ? "available" : ""}`} key={seat.id}>
-                        {seat.seatCode}
-                      </div>
-                    ))}
-                  </div>
-                  <p className="legend">Green: available &nbsp; Pink: occupied</p>
-                </>
+              {selectedId ? (
+                <SeatBoard
+                  key={selectedId}
+                  libraryId={Number(selectedId)}
+                  initialSeats={seats}
+                  signedIn={signedIn}
+                  loginHref={`/login?next=${encodeURIComponent("/#seats")}`}
+                />
               ) : null}
             </>
           ) : null}

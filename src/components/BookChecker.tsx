@@ -2,14 +2,22 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { fetchBooks, type Book } from "@/lib/api";
+import { bookBook, fetchBooks, type Book } from "@/lib/api";
 import { formatCopyCount } from "@/lib/library";
 
-export default function BookChecker() {
+type BookCheckerProps = {
+  signedIn: boolean;
+};
+
+export default function BookChecker({ signedIn }: BookCheckerProps) {
   const [query, setQuery] = useState("");
   const [books, setBooks] = useState<Book[] | null>(null);
   const [message, setMessage] = useState("Book results will appear here.");
   const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [reserveStatus, setReserveStatus] = useState<{ kind: "success" | "error"; text: string } | null>(
+    null,
+  );
 
   async function searchBooks(search = query.trim()) {
     setError("");
@@ -49,12 +57,35 @@ export default function BookChecker() {
     void searchBooks(query.trim());
   }
 
+  async function handleReserve(book: Book) {
+    if (!signedIn) {
+      setReserveStatus({ kind: "error", text: "Sign in to reserve a book and keep your history." });
+      return;
+    }
+    setBusyId(book.id);
+    setReserveStatus(null);
+    try {
+      const result = await bookBook(book.libraryId, book.id);
+      setBooks((current) =>
+        current ? current.map((item) => (item.id === result.book.id ? result.book : item)) : current,
+      );
+      setReserveStatus({ kind: "success", text: result.message });
+    } catch (err) {
+      setReserveStatus({
+        kind: "error",
+        text: err instanceof Error ? err.message : "Could not reserve this book.",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <section className="section split-section" id="books">
       <div>
         <p className="eyebrow">FIND YOUR NEXT READ</p>
         <h2>Book checker</h2>
-        <p className="muted">Search by book title or author.</p>
+        <p className="muted">Search by book title or author, then reserve an available copy.</p>
       </div>
       <div className="tool-panel">
         <form className="search-row compact" onSubmit={handleSubmit}>
@@ -82,10 +113,35 @@ export default function BookChecker() {
                   <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
                     {formatCopyCount(book.availableCopies)}
                   </span>
+                  {book.availableCopies > 0 ? (
+                    signedIn ? (
+                      <button
+                        type="button"
+                        className="secondary-btn book-action"
+                        disabled={busyId === book.id}
+                        onClick={() => void handleReserve(book)}
+                      >
+                        {busyId === book.id ? "Reserving..." : "Reserve book"}
+                      </button>
+                    ) : (
+                      <Link className="book-action-link" href="/login?next=%2F%23books">
+                        Sign in to reserve
+                      </Link>
+                    )
+                  ) : null}
                 </div>
               ))
             : null}
           {!error && (!books || books.length === 0) ? message : null}
+          {reserveStatus ? (
+            <p className={`seat-status ${reserveStatus.kind}`} role="status">
+              {reserveStatus.text}{" "}
+              {reserveStatus.kind === "success" ? <Link href="/bookings">View bookings</Link> : null}
+              {reserveStatus.kind === "error" && !signedIn ? (
+                <Link href="/login?next=%2Fbookings">Sign in</Link>
+              ) : null}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

@@ -1,7 +1,9 @@
 import "server-only";
 
-import type { Book, Library, Seat } from "@/lib/api";
+import type { Book, Booking, BookingKind, BookingStatus, Library, Seat } from "@/lib/api";
+import { getCurrentUser } from "@/lib/auth";
 import type { Tables } from "@/lib/supabase/database.types";
+import { createAuthClient } from "@/lib/supabase/auth-server";
 import { getSupabaseClient } from "@/lib/supabase/server";
 
 type LibraryRow = Omit<Tables<"libraries">, "created_at">;
@@ -139,6 +141,320 @@ export async function findSeatsByLibraryId(libraryId: number): Promise<Seat[]> {
   }
 
   return data.map(mapSeat);
+}
+
+export class BookingError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "BookingError";
+    this.status = status;
+  }
+}
+
+export class SeatBookingError extends BookingError {
+  constructor(message: string, status: number) {
+    super(message, status);
+    this.name = "SeatBookingError";
+  }
+}
+
+async function findSeat(libraryId: number, seatId: number): Promise<Seat | null> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("seats")
+    .select("id, library_id, seat_code, available")
+    .eq("id", seatId)
+    .eq("library_id", libraryId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to fetch seat: ${error.message}`);
+  }
+
+  return data ? mapSeat(data) : null;
+}
+
+function missingBookingsSetup(message: string): boolean {
+  const text = message.toLowerCase();
+  return (
+    text.includes("book_library_seat") ||
+    text.includes("book_library_book") ||
+    text.includes("end_library_booking") ||
+    text.includes("could not find the table") ||
+    text.includes("schema cache") ||
+    (text.includes("bookings") && text.includes("does not exist"))
+  );
+}
+
+function rpcErrorMessage(error: { message: string; details?: string; hint?: string }): string {
+  return [error.message, error.details, error.hint].filter(Boolean).join(" ");
+}
+
+function extractKnownBookingMessage(message: string): string | null {
+  const known = [
+    "Seat not found.",
+    "Book not found.",
+    "Booking not found.",
+    "This seat is already occupied.",
+    "You already have this book reserved.",
+    "No copies of this book are available.",
+    "This booking has already ended.",
+    "Sign in to book a seat.",
+    "Sign in to reserve a book.",
+    "Sign in to update a booking.",
+  ];
+  return known.find((item) => message.includes(item.replace(/\.$/, "")) || message.includes(item)) ?? null;
+}
+
+function throwBookingRpcError(
+  error: { message: string; code?: string; details?: string; hint?: string },
+  fallback: string,
+): never {
+  const message = rpcErrorMessage(error);
+  if (missingBookingsSetup(message)) {
+    throw new BookingError(
+      "Bookings are not enabled on the database yet. Run the bookings migration in Supabase.",
+      503,
+    );
+  }
+
+  const known = extractKnownBookingMessage(message);
+  if (error.code === "42501" || /sign in/i.test(message)) {
+    throw new BookingError("Sign in to manage bookings.", 401);
+  }
+  if (error.code === "P0002" || /not found/i.test(message)) {
+    throw new BookingError(known ?? "Not found.", 404);
+  }
+  if (
+    error.code === "P0001" ||
+    /already occupied|already reserved|already ended|no copies/i.test(message)
+  ) {
+    throw new BookingError(known ?? fallback, 409);
+  }
+  throw new Error(`${fallback} ${message}`);
+}
+
+async function requireSignedInUser() {
+  const user = await getCurrentUser();
+  if (!user) {
+    throw new BookingError("Sign in to manage bookings.", 401);
+  }
+  return user;
+}
+
+type BookingLibraryEmbed = {
+  id: number;
+  name: string;
+  city: string;
+};
+
+type BookingSeatEmbed = {
+  id: number;
+  seat_code: string;
+};
+
+type BookingBookEmbed = {
+  id: number;
+  title: string;
+  author: string;
+};
+
+type BookingRow = Tables<"bookings"> & {
+  libraries: BookingLibraryEmbed | BookingLibraryEmbed[] | null;
+  seats: BookingSeatEmbed | BookingSeatEmbed[] | null;
+  books: BookingBookEmbed | BookingBookEmbed[] | null;
+};
+
+function firstEmbed<T>(value: T | T[] | null): T | null {
+  if (!value) return null;
+  return Array.isArray(value) ? (value[0] ?? null) : value;
+}
+
+function mapBooking(row: BookingRow): Booking {
+  const library = firstEmbed(row.libraries);
+  if (!library) {
+    throw new Error(`Booking ${row.id} has no associated library.`);
+  }
+
+  const kind = row.kind as BookingKind;
+  const status = row.status as BookingStatus;
+  const seat = firstEmbed(row.seats);
+  const book = firstEmbed(row.books);
+
+  return {
+    id: row.id,
+    kind,
+    status,
+    libraryId: row.library_id,
+    bookedAt: row.booked_at,
+    endedAt: row.ended_at,
+    library: {
+      id: library.id,
+      name: library.name,
+      city: library.city,
+    },
+    seat: seat ? { id: seat.id, seatCode: seat.seat_code } : null,
+    book: book ? { id: book.id, title: book.title, author: book.author } : null,
+  };
+}
+
+const BOOKING_SELECT =
+  "id, user_id, library_id, kind, seat_id, book_id, status, booked_at, ended_at, libraries(id, name, city), seats(id, seat_code), books(id, title, author)";
+
+async function findBookingById(bookingId: number): Promise<Booking> {
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase
+    .from("bookings")
+    .select(BOOKING_SELECT)
+    .eq("id", bookingId)
+    .maybeSingle();
+
+  if (error) {
+    if (missingBookingsSetup(error.message)) {
+      throw new BookingError(
+        "Bookings are not enabled on the database yet. Run the bookings migration in Supabase.",
+        503,
+      );
+    }
+    throw new Error(`Failed to fetch booking: ${error.message}`);
+  }
+  if (!data) {
+    throw new BookingError("Booking not found.", 404);
+  }
+
+  return mapBooking(data as unknown as BookingRow);
+}
+
+export async function findUserBookings(options?: {
+  libraryId?: number;
+  status?: BookingStatus;
+}): Promise<Booking[]> {
+  await requireSignedInUser();
+  const supabase = await createAuthClient();
+  let request = supabase
+    .from("bookings")
+    .select(BOOKING_SELECT)
+    .order("booked_at", { ascending: false });
+
+  if (options?.libraryId != null) {
+    request = request.eq("library_id", options.libraryId);
+  }
+  if (options?.status) {
+    request = request.eq("status", options.status);
+  }
+
+  const { data, error } = await request;
+  if (error) {
+    if (missingBookingsSetup(error.message)) {
+      throw new BookingError(
+        "Bookings are not enabled on the database yet. Run the bookings migration in Supabase.",
+        503,
+      );
+    }
+    throw new Error(`Failed to fetch bookings: ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => mapBooking(row as unknown as BookingRow));
+}
+
+export async function bookSeat(
+  libraryId: number,
+  seatId: number,
+): Promise<{ seat: Seat; booking: Booking }> {
+  await requireSignedInUser();
+
+  const existing = await findSeat(libraryId, seatId);
+  if (!existing) {
+    throw new SeatBookingError("Seat not found.", 404);
+  }
+  if (!existing.available) {
+    throw new SeatBookingError("This seat is already occupied.", 409);
+  }
+
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase.rpc("book_library_seat", {
+    p_library_id: libraryId,
+    p_seat_id: seatId,
+  });
+
+  if (error) {
+    throwBookingRpcError(error, "Unable to book this seat.");
+  }
+  if (!data) {
+    throw new SeatBookingError("This seat could not be booked.", 409);
+  }
+
+  const seat = await findSeat(libraryId, seatId);
+  if (!seat) {
+    throw new SeatBookingError("Seat not found.", 404);
+  }
+
+  return {
+    seat,
+    booking: await findBookingById(data.id),
+  };
+}
+
+async function findBook(libraryId: number, bookId: number): Promise<Book | null> {
+  const books = await findBooks("", libraryId);
+  return books.find((book) => book.id === bookId) ?? null;
+}
+
+export async function bookLibraryBook(
+  libraryId: number,
+  bookId: number,
+): Promise<{ book: Book; booking: Booking }> {
+  await requireSignedInUser();
+
+  const existing = await findBook(libraryId, bookId);
+  if (!existing) {
+    throw new BookingError("Book not found.", 404);
+  }
+  if (existing.availableCopies <= 0) {
+    throw new BookingError("No copies of this book are available.", 409);
+  }
+
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase.rpc("book_library_book", {
+    p_library_id: libraryId,
+    p_book_id: bookId,
+  });
+
+  if (error) {
+    throwBookingRpcError(error, "Unable to reserve this book.");
+  }
+  if (!data) {
+    throw new BookingError("This book could not be reserved.", 409);
+  }
+
+  const book = await findBook(libraryId, bookId);
+  if (!book) {
+    throw new BookingError("Book not found.", 404);
+  }
+
+  return {
+    book,
+    booking: await findBookingById(data.id),
+  };
+}
+
+export async function endUserBooking(bookingId: number): Promise<Booking> {
+  await requireSignedInUser();
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase.rpc("end_library_booking", {
+    p_booking_id: bookingId,
+  });
+
+  if (error) {
+    throwBookingRpcError(error, "Unable to update this booking.");
+  }
+  if (!data) {
+    throw new BookingError("Booking not found.", 404);
+  }
+
+  return findBookingById(data.id);
 }
 
 export async function findBooks(query = "", libraryId?: number): Promise<Book[]> {

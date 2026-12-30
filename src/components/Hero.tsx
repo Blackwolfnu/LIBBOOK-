@@ -9,7 +9,7 @@ export default function Hero() {
           <span>Get lost in a book.</span>
         </h1>
         <p className="hero-text">
-          Discover libraries, check available seats, and find the books you want to read.
+          Discover libraries, book a seat or a title, and review your booking history.
         </p>
         <a className="primary-btn" href="#libraries">
           Explore libraries

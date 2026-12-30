@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Book, Library, Seat } from "@/lib/api";
-import { findBooks, findLibraryById, findSeatsByLibraryId } from "@/lib/db";
+import BookingsBoard from "@/components/BookingsBoard";
+import LibraryBooks from "@/components/LibraryBooks";
+import SeatBoard from "@/components/SeatBoard";
+import type { Book, Booking, Library, Seat } from "@/lib/api";
+import { getCurrentUser } from "@/lib/auth";
+import { BookingError, findBooks, findLibraryById, findSeatsByLibraryId, findUserBookings } from "@/lib/db";
 import {
-  formatCopyCount,
   formatLibraryPlace,
   getOpenStatus,
   mapsDirectionsUrl,
@@ -61,6 +64,9 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
   let seats: Seat[] = [];
   let books: Book[] = [];
   let detailsError = "";
+  const user = await getCurrentUser();
+  let myBookings: Booking[] = [];
+  let bookingsError = "";
 
   try {
     [seats, books] = await Promise.all([findSeatsByLibraryId(id), findBooks("", id)]);
@@ -68,9 +74,20 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
     detailsError = "Seats and books could not be loaded right now.";
   }
 
+  if (user) {
+    try {
+      myBookings = await findUserBookings({ libraryId: id });
+    } catch (error) {
+      bookingsError =
+        error instanceof BookingError
+          ? error.message
+          : "Your bookings at this library could not be loaded.";
+    }
+  }
+
   const status = getOpenStatus(library.openingHours);
-  const availableSeats = seats.filter((seat) => seat.available).length;
   const place = formatLibraryPlace(library);
+  const loginHref = `/login?next=${encodeURIComponent(`/libraries/${id}`)}`;
 
   return (
     <article className="library-page">
@@ -104,54 +121,43 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
           <section className="section library-panel" id="seats">
             <p className="eyebrow">PLAN YOUR VISIT</p>
             <h2>Seats</h2>
-            {seats.length === 0 ? (
-              <p className="muted">Seat information is not available for this library yet.</p>
-            ) : (
-              <>
-                <p className="seat-summary">
-                  <strong>
-                    {availableSeats} of {seats.length} seats available
-                  </strong>
-                </p>
-                <div className="seat-grid" aria-label="Seat availability">
-                  {seats.map((seat) => (
-                    <div
-                      className={`seat ${seat.available ? "available" : ""}`}
-                      key={seat.id}
-                      aria-label={`${seat.seatCode}, ${seat.available ? "available" : "occupied"}`}
-                    >
-                      {seat.seatCode}
-                    </div>
-                  ))}
-                </div>
-                <p className="legend">Green: available. Pink: occupied.</p>
-              </>
-            )}
+            <SeatBoard
+              libraryId={id}
+              initialSeats={seats}
+              signedIn={Boolean(user)}
+              loginHref={loginHref}
+            />
           </section>
 
           <section className="section library-panel" id="books">
             <p className="eyebrow">ON THE SHELF</p>
             <h2>Books</h2>
-            {books.length === 0 ? (
-              <p className="muted">No books are listed for this library yet.</p>
-            ) : (
-              <div className="result-area">
-                {books.map((book) => (
-                  <div className="book-row" key={book.id}>
-                    <strong>{book.title}</strong>
-                    <span>By {book.author}</span>
-                    <span
-                      className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}
-                    >
-                      {formatCopyCount(book.availableCopies)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+            <LibraryBooks books={books} signedIn={Boolean(user)} loginHref={loginHref} />
           </section>
         </div>
       )}
+
+      <section className="section library-bookings" id="my-bookings">
+        <p className="eyebrow">YOUR ACTIVITY HERE</p>
+        <h2>Bookings at this library</h2>
+        {user ? (
+          bookingsError ? (
+            <p className="muted">{bookingsError}</p>
+          ) : (
+            <BookingsBoard
+              libraries={[library]}
+              initialBookings={myBookings}
+              initialLibraryId={id}
+              lockLibrary
+            />
+          )
+        ) : (
+          <p className="muted">
+            <Link href={loginHref}>Sign in</Link> to see the seats and books you booked here, with
+            the full history and times.
+          </p>
+        )}
+      </section>
     </article>
   );
 }

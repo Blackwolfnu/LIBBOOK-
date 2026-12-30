@@ -6,7 +6,7 @@ import LibrarySearch from "@/components/LibrarySearch";
 import SeatFinder from "@/components/SeatFinder";
 import { fetchLibraries, type Library } from "@/lib/api";
 
-export default function HomeApp() {
+export default function HomeApp({ signedIn }: { signedIn: boolean }) {
   const [libraries, setLibraries] = useState<Library[]>([]);
   const [libraryStatus, setLibraryStatus] = useState<"loading" | "ready" | "error">("loading");
   const [libraryError, setLibraryError] = useState("");
@@ -52,8 +52,8 @@ export default function HomeApp() {
         error={libraryError}
         onSearch={loadLibraries}
       />
-      <SeatFinder libraries={libraries} libraryStatus={libraryStatus} />
-      <BookChecker />
+      <SeatFinder libraries={libraries} libraryStatus={libraryStatus} signedIn={signedIn} />
+      <BookChecker signedIn={signedIn} />
     </>
   );
 }

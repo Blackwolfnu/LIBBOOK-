@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
-const protectedPaths = ["/account"];
+const protectedPaths = ["/account", "/bookings"];
 const guestOnlyPaths = ["/login", "/signup", "/forgot-password"];
 
 function matches(pathname: string, paths: string[]) {

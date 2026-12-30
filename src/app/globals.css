@@ -313,10 +313,13 @@ h2 {
 .seat {
   padding: 10px 3px;
   text-align: center;
+  border: 0;
   border-radius: 6px;
   font-size: 12px;
+  font-weight: 700;
   background: #f7dede;
   color: #a13c3c;
+  cursor: pointer;
 }
 
 .seat.available {
@@ -324,9 +327,41 @@ h2 {
   color: #236b58;
 }
 
+.seat:hover {
+  filter: brightness(0.97);
+}
+
+.seat:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.seat-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
 .legend {
   font-size: 12px;
   margin-top: 12px;
+}
+
+.seat-status {
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.seat-status.error {
+  background: #f7dede;
+  color: #a13c3c;
+}
+
+.seat-status.success {
+  background: var(--mint);
+  color: var(--green);
 }
 
 .compact {
@@ -634,6 +669,128 @@ footer span {
   display: block;
 }
 
+.book-action,
+.book-action-link {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.book-action-link {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.bookings-page {
+  padding-bottom: 20px;
+}
+
+.bookings-section {
+  padding-top: 48px;
+}
+
+.bookings-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.bookings-toolbar label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.bookings-toolbar select {
+  min-width: 240px;
+  padding: 12px 14px;
+  border: 1px solid #d6dfd9;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.bookings-tabs {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+
+.booking-tab {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+}
+
+.booking-tab.active {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+
+.booking-list {
+  display: grid;
+  gap: 14px;
+}
+
+.booking-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 20px;
+}
+
+.booking-card h3 {
+  margin: 0 0 6px;
+}
+
+.booking-card a {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.booking-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+
+.booking-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.booking-times dt {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+
+.booking-times dd {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.library-bookings {
+  max-width: 1300px;
+}
+
+.seat-status a,
+.seat-hint a {
+  color: inherit;
+  font-weight: 800;
+}
+
 .seat-summary {
   margin: 0;
   color: var(--ink);
@@ -690,7 +847,8 @@ footer span {
   }
 
   .split-section,
-  .library-panels {
+  .library-panels,
+  .booking-times {
     grid-template-columns: 1fr;
     gap: 15px;
   }

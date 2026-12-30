@@ -86,3 +86,20 @@ export function formatCopyCount(count: number): string {
   if (count <= 0) return "Currently unavailable";
   return count === 1 ? "1 copy available" : `${count} copies available`;
 }
+
+export function formatBookingTime(value: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: LIBRARY_TIME_ZONE,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(new Date(value));
+
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return `${read("day")} ${read("month")} ${read("year")}, ${read("hour")}:${read("minute")} ${read("dayPeriod").toLowerCase()}`;
+}

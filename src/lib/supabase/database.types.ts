@@ -50,6 +50,65 @@ export type Database = {
           },
         ];
       };
+      bookings: {
+        Row: {
+          book_id: number | null;
+          booked_at: string;
+          ended_at: string | null;
+          id: number;
+          kind: string;
+          library_id: number;
+          seat_id: number | null;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          book_id?: number | null;
+          booked_at?: string;
+          ended_at?: string | null;
+          id?: never;
+          kind: string;
+          library_id: number;
+          seat_id?: number | null;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          book_id?: number | null;
+          booked_at?: string;
+          ended_at?: string | null;
+          id?: never;
+          kind?: string;
+          library_id?: number;
+          seat_id?: number | null;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bookings_book_id_fkey";
+            columns: ["book_id"];
+            isOneToOne: false;
+            referencedRelation: "books";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bookings_library_id_fkey";
+            columns: ["library_id"];
+            isOneToOne: false;
+            referencedRelation: "libraries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bookings_seat_id_fkey";
+            columns: ["seat_id"];
+            isOneToOne: false;
+            referencedRelation: "seats";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       libraries: {
         Row: {
           address: string;
@@ -122,7 +181,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      book_library_book: {
+        Args: { p_book_id: number; p_library_id: number };
+        Returns: Database["public"]["Tables"]["bookings"]["Row"];
+      };
+      book_library_seat: {
+        Args: { p_library_id: number; p_seat_id: number };
+        Returns: Database["public"]["Tables"]["bookings"]["Row"];
+      };
+      end_library_booking: {
+        Args: { p_booking_id: number };
+        Returns: Database["public"]["Tables"]["bookings"]["Row"];
+      };
     };
     Enums: {
       [_ in never]: never;
