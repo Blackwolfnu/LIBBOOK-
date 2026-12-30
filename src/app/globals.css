@@ -791,6 +791,159 @@ footer span {
   font-weight: 800;
 }
 
+.about-page {
+  padding-bottom: 20px;
+}
+
+.about-hero h1 span {
+  color: var(--green);
+}
+
+.about-lead {
+  max-width: 640px;
+  line-height: 1.7;
+}
+
+.about-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.about-secondary {
+  display: inline-block;
+  text-decoration: none;
+  padding: 12px 18px;
+}
+
+.about-section {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+
+.about-split {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 40px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+}
+
+.about-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.about-steps li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 18px 20px;
+}
+
+.about-steps span {
+  color: var(--green);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.about-steps h3,
+.about-access h3 {
+  margin: 0 0 8px;
+}
+
+.about-steps p,
+.about-access li {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.about-access {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.about-access ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.about-note {
+  border-top: 1px solid var(--line);
+}
+
+.about-note .muted {
+  max-width: 720px;
+  margin-bottom: 24px;
+}
+
+footer a {
+  color: #dcebe2;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+footer a:hover {
+  color: #fff;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+}
+
+.contact-card p {
+  margin-bottom: 14px;
+}
+
+.contact-email {
+  display: inline-block;
+  color: var(--green);
+  font-weight: 800;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.contact-email:hover {
+  text-decoration: underline;
+}
+
+.contact-mail-btn {
+  display: inline-block;
+  margin-top: 16px;
+}
+
+.contact-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.contact-list li {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.about-note .contact-email {
+  font-size: 16px;
+}
+
 .seat-summary {
   margin: 0;
   color: var(--ink);
@@ -848,7 +1001,9 @@ footer span {
 
   .split-section,
   .library-panels,
-  .booking-times {
+  .booking-times,
+  .about-split,
+  .about-access {
     grid-template-columns: 1fr;
     gap: 15px;
   }

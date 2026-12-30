@@ -15,6 +15,8 @@ export default async function Header() {
         <Link href="/#libraries">Libraries</Link>
         <Link href="/#seats">Seat Finder</Link>
         <Link href="/#books">Book Checker</Link>
+        <Link href="/about">About</Link>
+        <Link href="/contact">Contact</Link>
         {user ? <Link href="/bookings">My bookings</Link> : null}
       </nav>
       <div className="auth-nav">
