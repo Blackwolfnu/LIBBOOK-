@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { bookBook, fetchBooks, type Book } from "@/lib/api";
-import { formatCopyCount } from "@/lib/library";
+import { copiesAfterReserve, formatCopyCount } from "@/lib/library";
 
 type BookCheckerProps = {
   signedIn: boolean;
@@ -58,8 +58,7 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
   }
 
   async function handleReserve(book: Book) {
-    if (!signedIn) {
-      setReserveStatus({ kind: "error", text: "Sign in to reserve a book and keep your history." });
+    if (!signedIn || book.availableCopies <= 0) {
       return;
     }
     setBusyId(book.id);
@@ -67,7 +66,19 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
     try {
       const result = await bookBook(book.libraryId, book.id);
       setBooks((current) =>
-        current ? current.map((item) => (item.id === result.book.id ? result.book : item)) : current,
+        current
+          ? current.map((item) =>
+              item.id === result.book.id
+                ? {
+                    ...result.book,
+                    availableCopies: copiesAfterReserve(
+                      item.availableCopies,
+                      result.book.availableCopies,
+                    ),
+                  }
+                : item,
+            )
+          : current,
       );
       setReserveStatus({ kind: "success", text: result.message });
     } catch (err) {
@@ -114,20 +125,14 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
                     {formatCopyCount(book.availableCopies)}
                   </span>
                   {book.availableCopies > 0 ? (
-                    signedIn ? (
-                      <button
-                        type="button"
-                        className="secondary-btn book-action"
-                        disabled={busyId === book.id}
-                        onClick={() => void handleReserve(book)}
-                      >
-                        {busyId === book.id ? "Reserving..." : "Reserve book"}
-                      </button>
-                    ) : (
-                      <Link className="book-action-link" href="/login?next=%2F%23books">
-                        Sign in to reserve
-                      </Link>
-                    )
+                    <button
+                      type="button"
+                      className="secondary-btn book-action"
+                      disabled={!signedIn || busyId === book.id}
+                      onClick={() => void handleReserve(book)}
+                    >
+                      {busyId === book.id ? "Reserving..." : "Reserve book"}
+                    </button>
                   ) : null}
                 </div>
               ))
@@ -137,9 +142,6 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
             <p className={`seat-status ${reserveStatus.kind}`} role="status">
               {reserveStatus.text}{" "}
               {reserveStatus.kind === "success" ? <Link href="/bookings">View bookings</Link> : null}
-              {reserveStatus.kind === "error" && !signedIn ? (
-                <Link href="/login?next=%2Fbookings">Sign in</Link>
-              ) : null}
             </p>
           ) : null}
         </div>

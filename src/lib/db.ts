@@ -429,9 +429,13 @@ export async function bookLibraryBook(
     throw new BookingError("This book could not be reserved.", 409);
   }
 
-  const book = await findBook(libraryId, bookId);
+  let book = await findBook(libraryId, bookId);
   if (!book) {
     throw new BookingError("Book not found.", 404);
+  }
+
+  if (book.availableCopies >= existing.availableCopies) {
+    book = (await findBook(libraryId, bookId)) ?? book;
   }
 
   return {

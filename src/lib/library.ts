@@ -87,6 +87,11 @@ export function formatCopyCount(count: number): string {
   return count === 1 ? "1 copy available" : `${count} copies available`;
 }
 
+export function copiesAfterReserve(previous: number, reported: number): number {
+  if (reported < previous) return Math.max(0, reported);
+  return Math.max(0, previous - 1);
+}
+
 export function formatBookingTime(value: string): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: LIBRARY_TIME_ZONE,

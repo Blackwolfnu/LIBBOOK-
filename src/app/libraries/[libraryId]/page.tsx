@@ -132,7 +132,7 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
           <section className="section library-panel" id="books">
             <p className="eyebrow">ON THE SHELF</p>
             <h2>Books</h2>
-            <LibraryBooks books={books} signedIn={Boolean(user)} loginHref={loginHref} />
+            <LibraryBooks books={books} signedIn={Boolean(user)} />
           </section>
         </div>
       )}

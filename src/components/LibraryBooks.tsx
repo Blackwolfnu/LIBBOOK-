@@ -3,26 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { bookBook, type Book } from "@/lib/api";
-import { formatCopyCount } from "@/lib/library";
+import { copiesAfterReserve, formatCopyCount } from "@/lib/library";
 
 type LibraryBooksProps = {
   books: Book[];
   signedIn: boolean;
-  loginHref: string;
 };
 
-export default function LibraryBooks({ books, signedIn, loginHref }: LibraryBooksProps) {
+export default function LibraryBooks({ books, signedIn }: LibraryBooksProps) {
   const [items, setItems] = useState(books);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [status, setStatus] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
   async function handleReserve(book: Book) {
-    if (!signedIn) {
-      setStatus({ kind: "error", text: "Sign in to reserve a book and keep your history." });
-      return;
-    }
-    if (book.availableCopies <= 0) {
-      setStatus({ kind: "error", text: "No copies of this book are available." });
+    if (!signedIn || book.availableCopies <= 0) {
       return;
     }
 
@@ -30,7 +24,16 @@ export default function LibraryBooks({ books, signedIn, loginHref }: LibraryBook
     setStatus(null);
     try {
       const result = await bookBook(book.libraryId, book.id);
-      setItems((current) => current.map((item) => (item.id === result.book.id ? result.book : item)));
+      setItems((current) =>
+        current.map((item) =>
+          item.id === result.book.id
+            ? {
+                ...result.book,
+                availableCopies: copiesAfterReserve(item.availableCopies, result.book.availableCopies),
+              }
+            : item,
+        ),
+      );
       setStatus({ kind: "success", text: result.message });
     } catch (error) {
       setStatus({
@@ -57,20 +60,14 @@ export default function LibraryBooks({ books, signedIn, loginHref }: LibraryBook
               {formatCopyCount(book.availableCopies)}
             </span>
             {book.availableCopies > 0 ? (
-              signedIn ? (
-                <button
-                  type="button"
-                  className="secondary-btn book-action"
-                  disabled={busyId === book.id}
-                  onClick={() => void handleReserve(book)}
-                >
-                  {busyId === book.id ? "Reserving..." : "Reserve book"}
-                </button>
-              ) : (
-                <Link className="book-action-link" href={loginHref}>
-                  Sign in to reserve
-                </Link>
-              )
+              <button
+                type="button"
+                className="secondary-btn book-action"
+                disabled={!signedIn || busyId === book.id}
+                onClick={() => void handleReserve(book)}
+              >
+                {busyId === book.id ? "Reserving..." : "Reserve book"}
+              </button>
             ) : null}
           </div>
         ))}
