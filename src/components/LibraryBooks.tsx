@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import BookCover from "@/components/BookCover";
 import EmptyState from "@/components/EmptyState";
+import ReserveBookButton from "@/components/ReserveBookButton";
 import { bookBook, type Book } from "@/lib/api";
 import { copiesAfterReserve, formatCopyCount } from "@/lib/library";
 
@@ -60,21 +62,24 @@ export default function LibraryBooks({ books, signedIn }: LibraryBooksProps) {
       <div className="result-area">
         {items.map((book) => (
           <div className="book-row" key={book.id}>
-            <strong>{book.title}</strong>
-            <span>By {book.author}</span>
-            <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
-              {formatCopyCount(book.availableCopies)}
-            </span>
-            {book.availableCopies > 0 ? (
-              <button
-                type="button"
-                className="secondary-btn book-action"
-                disabled={!signedIn || busyId === book.id}
-                onClick={() => void handleReserve(book)}
-              >
-                {busyId === book.id ? "Reserving..." : "Reserve book"}
-              </button>
-            ) : null}
+            <BookCover title={book.title} author={book.author} />
+            <div className="book-details">
+              <strong>{book.title}</strong>
+              <span>By {book.author}</span>
+              <div className="book-row-actions">
+                <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
+                  {formatCopyCount(book.availableCopies)}
+                </span>
+                {book.availableCopies > 0 ? (
+                  <ReserveBookButton
+                    title={book.title}
+                    signedIn={signedIn}
+                    busy={busyId === book.id}
+                    onReserve={() => void handleReserve(book)}
+                  />
+                ) : null}
+              </div>
+            </div>
           </div>
         ))}
       </div>

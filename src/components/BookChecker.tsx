@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import BookCover from "@/components/BookCover";
 import EmptyState from "@/components/EmptyState";
+import ReserveBookButton from "@/components/ReserveBookButton";
 import { bookBook, fetchBooks, type Book } from "@/lib/api";
 import { copiesAfterReserve, formatCopyCount } from "@/lib/library";
 
@@ -114,27 +116,30 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
           {!error && books && books.length > 0
             ? books.map((book) => (
                 <div className="book-row" key={book.id}>
-                  <strong>{book.title}</strong>
-                  <span>By {book.author}</span>
-                  <div className="book-library">
-                    <Link href={`/libraries/${book.library.id}`}>
-                      {book.library.name}, {book.library.city}
-                    </Link>
-                    <span>Hours: {book.library.openingHours}</span>
+                  <BookCover title={book.title} author={book.author} />
+                  <div className="book-details">
+                    <strong>{book.title}</strong>
+                    <span>By {book.author}</span>
+                    <div className="book-library">
+                      <Link href={`/libraries/${book.library.id}`}>
+                        {book.library.name}, {book.library.city}
+                      </Link>
+                      <span>Hours: {book.library.openingHours}</span>
+                    </div>
+                    <div className="book-row-actions">
+                      <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
+                        {formatCopyCount(book.availableCopies)}
+                      </span>
+                      {book.availableCopies > 0 ? (
+                        <ReserveBookButton
+                          title={book.title}
+                          signedIn={signedIn}
+                          busy={busyId === book.id}
+                          onReserve={() => void handleReserve(book)}
+                        />
+                      ) : null}
+                    </div>
                   </div>
-                  <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
-                    {formatCopyCount(book.availableCopies)}
-                  </span>
-                  {book.availableCopies > 0 ? (
-                    <button
-                      type="button"
-                      className="secondary-btn book-action"
-                      disabled={!signedIn || busyId === book.id}
-                      onClick={() => void handleReserve(book)}
-                    >
-                      {busyId === book.id ? "Reserving..." : "Reserve book"}
-                    </button>
-                  ) : null}
                 </div>
               ))
             : null}
