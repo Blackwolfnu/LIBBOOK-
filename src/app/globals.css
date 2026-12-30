@@ -13,6 +13,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -20,14 +21,30 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: Inter, Arial, sans-serif;
+  overflow-x: clip;
+}
+
+body.nav-locked {
+  overflow: hidden;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
 }
 
 .topbar {
-  height: 76px;
-  padding: 0 8%;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 76px;
+  padding: 0 clamp(16px, 8%, 96px);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   background: #fff;
   border-bottom: 1px solid var(--line);
 }
@@ -52,28 +69,85 @@ body {
   border-radius: 9px;
 }
 
-nav {
+.topbar-panel {
+  display: contents;
+}
+
+.topbar nav {
   display: flex;
+  align-items: center;
   gap: 28px;
 }
 
-nav a {
+.topbar nav a {
   color: var(--muted);
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-nav a:hover {
+.topbar nav a:hover {
   color: var(--green);
 }
 
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  min-height: 44px;
+}
+
+.nav-toggle:hover {
+  background: var(--mint);
+}
+
+.nav-toggle-bars,
+.nav-toggle-bars::before,
+.nav-toggle-bars::after {
+  display: block;
+  width: 16px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+.nav-toggle-bars {
+  position: relative;
+}
+
+.nav-toggle-bars::before,
+.nav-toggle-bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav-toggle-bars::before {
+  top: -5px;
+}
+
+.nav-toggle-bars::after {
+  top: 5px;
+}
+
+.nav-toggle-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .hero {
-  padding: 75px 10%;
+  padding: clamp(40px, 8vw, 75px) clamp(16px, 10%, 120px);
   min-height: 440px;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
+  gap: 32px;
   background: var(--mint);
   overflow: hidden;
 }
@@ -87,7 +161,7 @@ nav a:hover {
 }
 
 h1 {
-  font-size: clamp(42px, 5vw, 66px);
+  font-size: clamp(32px, 5vw, 66px);
   line-height: 1.04;
   letter-spacing: -2px;
   margin: 0 0 20px;
@@ -114,6 +188,7 @@ button {
   text-decoration: none;
   font-weight: 700;
   cursor: pointer;
+  max-width: 100%;
 }
 
 .primary-btn {
@@ -121,7 +196,7 @@ button {
 }
 
 .hero-art {
-  height: 290px;
+  height: clamp(210px, 32vw, 290px);
   max-width: 420px;
   width: 100%;
   justify-self: center;
@@ -133,53 +208,53 @@ button {
 
 .sun {
   position: absolute;
-  width: 105px;
-  height: 105px;
+  width: 25%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: #f3d89a;
-  right: 55px;
-  top: 35px;
+  right: 12%;
+  top: 12%;
 }
 
 .book {
   position: absolute;
-  bottom: 42px;
-  width: 90px;
+  bottom: 14%;
+  width: 22%;
   border-radius: 7px 7px 3px 3px;
   box-shadow: 8px 8px 0 #173d37;
 }
 
 .book-one {
-  height: 160px;
-  left: 85px;
+  height: 55%;
+  left: 18%;
   background: #d98c66;
   transform: rotate(-8deg);
 }
 
 .book-two {
-  height: 190px;
-  left: 175px;
+  height: 66%;
+  left: 40%;
   background: #315d52;
   transform: rotate(5deg);
 }
 
 .book-three {
-  height: 130px;
-  left: 255px;
+  height: 45%;
+  left: 60%;
   background: #e9c477;
   transform: rotate(11deg);
 }
 
 .plant {
   position: absolute;
-  right: 35px;
-  bottom: 25px;
-  font-size: 70px;
+  right: 8%;
+  bottom: 8%;
+  font-size: clamp(42px, 8vw, 70px);
   color: #236b58;
 }
 
 .section {
-  padding: 75px 10%;
+  padding: clamp(40px, 8vw, 75px) clamp(16px, 10%, 120px);
   max-width: 1300px;
   margin: auto;
 }
@@ -193,7 +268,7 @@ button {
 
 .section-heading h2,
 h2 {
-  font-size: 32px;
+  font-size: clamp(24px, 4vw, 32px);
   letter-spacing: -1px;
   margin: 0 0 10px;
 }
@@ -206,6 +281,7 @@ h2 {
 
 .search-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   max-width: 570px;
   margin-bottom: 24px;
@@ -215,23 +291,33 @@ h2 {
 .tool-panel input,
 .tool-panel select {
   width: 100%;
+  min-width: 0;
   padding: 14px 15px;
   border: 1px solid #d6dfd9;
   border-radius: 8px;
   background: #fff;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--ink);
   outline-color: var(--green);
 }
 
+.search-row input {
+  flex: 1 1 180px;
+}
+
+.search-row button {
+  flex: 0 0 auto;
+}
+
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
 .library-card,
 .tool-panel {
+  min-width: 0;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 13px;
@@ -247,12 +333,20 @@ h2 {
   border-color: var(--green);
 }
 
+.library-card-actions {
+  margin-top: 12px;
+}
+
 .directions-link {
   display: inline-block;
   margin-top: 12px;
   color: var(--green);
   font-size: 14px;
   font-weight: 700;
+}
+
+.library-card-actions .directions-link {
+  margin-top: 0;
 }
 
 .directions-link:hover {
@@ -283,7 +377,7 @@ h2 {
 
 .split-section {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 50px;
   align-items: start;
   border-top: 1px solid var(--line);
@@ -305,12 +399,13 @@ h2 {
 
 .seat-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin-top: 14px;
 }
 
 .seat {
+  min-height: 44px;
   padding: 10px 3px;
   text-align: center;
   border: 0;
@@ -419,6 +514,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
 }
 
 .auth-nav form {
@@ -473,7 +569,7 @@ h2 {
 
 .auth-page {
   min-height: calc(100vh - 76px - 80px);
-  padding: 60px 5%;
+  padding: clamp(28px, 6vw, 60px) clamp(16px, 5%, 40px);
   display: grid;
   place-items: start center;
   background: var(--mint);
@@ -513,7 +609,7 @@ h2 {
   border: 1px solid #d6dfd9;
   border-radius: 8px;
   background: #fff;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--ink);
   outline-color: var(--green);
 }
@@ -570,11 +666,14 @@ h2 {
 }
 
 footer {
-  padding: 28px 10%;
+  padding: 28px clamp(16px, 10%, 120px);
   background: #172b3a;
   color: #fff;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 12px 18px;
+  flex-wrap: wrap;
   font-size: 13px;
 }
 
@@ -587,12 +686,12 @@ footer span {
 }
 
 .library-hero {
-  padding: 56px 10% 48px;
+  padding: clamp(32px, 6vw, 56px) clamp(16px, 10%, 120px) clamp(28px, 5vw, 48px);
   background: var(--mint);
 }
 
 .library-hero h1 {
-  font-size: clamp(36px, 4vw, 52px);
+  font-size: clamp(30px, 4vw, 52px);
   max-width: 760px;
 }
 
@@ -652,7 +751,7 @@ footer span {
 
 .library-panels {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 24px;
   max-width: 1300px;
   margin: auto;
@@ -707,17 +806,20 @@ footer span {
 }
 
 .bookings-toolbar select {
-  min-width: 240px;
+  width: 100%;
+  min-width: min(240px, 100%);
+  max-width: 100%;
   padding: 12px 14px;
   border: 1px solid #d6dfd9;
   border-radius: 8px;
   background: #fff;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--ink);
 }
 
 .bookings-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: end;
 }
@@ -827,7 +929,7 @@ footer span {
 
 .about-split {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 40px;
   align-items: start;
   border-top: 1px solid var(--line);
@@ -872,7 +974,7 @@ footer span {
 
 .about-access {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -958,61 +1060,80 @@ footer a:hover {
   font-weight: 700;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .topbar {
-    padding: 15px 5%;
-    height: auto;
-    min-height: 70px;
     flex-wrap: wrap;
-    gap: 12px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
 
-  nav {
-    gap: 14px;
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .topbar-panel {
+    display: none;
+    width: 100%;
+    padding: 8px 0 6px;
+    border-top: 1px solid var(--line);
+  }
+
+  .topbar.nav-open .topbar-panel {
+    display: grid;
+    gap: 16px;
+  }
+
+  .topbar nav {
+    display: grid;
+    gap: 4px;
+  }
+
+  .topbar nav a {
+    padding: 12px 4px;
+    font-size: 16px;
+    white-space: normal;
+  }
+
+  .auth-nav {
     flex-wrap: wrap;
+    padding-bottom: 6px;
   }
 
-  .auth-card {
-    padding: 24px;
+  .auth-nav-user {
+    max-width: 100%;
   }
 
-  nav a {
-    font-size: 12px;
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero {
     grid-template-columns: 1fr;
-    padding: 55px 7%;
-    gap: 35px;
+    min-height: 0;
   }
 
-  .hero-art {
-    height: 230px;
+  .split-section,
+  .library-panels,
+  .about-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
+}
 
-  .section {
-    padding: 55px 7%;
+@media (max-width: 760px) {
+  .auth-card {
+    padding: 24px;
   }
 
   .section-heading {
     display: block;
   }
 
-  .cards {
-    grid-template-columns: 1fr;
-  }
-
-  .split-section,
-  .library-panels,
+  .cards,
   .booking-times,
-  .about-split,
   .about-access {
     grid-template-columns: 1fr;
     gap: 15px;
-  }
-
-  .library-hero {
-    padding: 40px 7% 36px;
   }
 
   .library-panel {
@@ -1020,9 +1141,38 @@ footer a:hover {
     padding-bottom: 28px;
   }
 
+  .search-row button,
+  .bookings-toolbar,
+  .bookings-toolbar > div,
+  .bookings-tabs,
+  .booking-tab {
+    width: 100%;
+  }
+
+  .bookings-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about-hero-actions .primary-btn,
+  .about-hero-actions .secondary-btn,
+  .contact-mail-btn {
+    width: 100%;
+    text-align: center;
+  }
+
   footer {
-    padding: 25px 7%;
-    gap: 15px;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .seat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .auth-title {
+    font-size: 26px;
   }
 }

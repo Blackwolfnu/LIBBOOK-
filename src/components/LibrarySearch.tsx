@@ -65,14 +65,16 @@ export default function LibrarySearch({
                     <p>Opening hours: {library.openingHours}</p>
                     <span className="tag">{statusLabel}</span>
                   </Link>
-                  <a
-                    className="directions-link"
-                    href={mapsDirectionsUrl(library)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Get directions
-                  </a>
+                  <div className="library-card-actions">
+                    <a
+                      className="directions-link"
+                      href={mapsDirectionsUrl(library)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Get directions
+                    </a>
+                  </div>
                 </article>
               );
             })
