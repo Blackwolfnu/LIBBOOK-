@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import SeatBoard from "@/components/SeatBoard";
 import { fetchSeats, type Library, type Seat } from "@/lib/api";
 
@@ -12,9 +13,9 @@ type SeatFinderProps = {
 };
 
 export default function SeatFinder({ libraries, libraryStatus, signedIn }: SeatFinderProps) {
+  const { dict } = useI18n();
   const [selectedId, setSelectedId] = useState("");
   const [seats, setSeats] = useState<Seat[] | null>(null);
-  const [message, setMessage] = useState("Seat availability will appear here.");
   const [error, setError] = useState("");
   const libraryKey = libraries.map((library) => library.id).join(",");
   const [seenLibraryKey, setSeenLibraryKey] = useState(libraryKey);
@@ -29,37 +30,33 @@ export default function SeatFinder({ libraries, libraryStatus, signedIn }: SeatF
     setError("");
     if (!libraryId) {
       setSeats(null);
-      setMessage("Choose a library to view seats.");
       return;
     }
 
     try {
       const data = await fetchSeats(Number(libraryId));
       setSeats(data);
-      setMessage("");
     } catch {
       setSeats(null);
-      setError("Could not retrieve seat information.");
+      setError(dict.seats.loadError);
     }
   }
 
   return (
     <section className="section split-section" id="seats">
       <div>
-        <p className="eyebrow">PLAN YOUR VISIT</p>
-        <h2>Seat finder</h2>
-        <p className="muted">
-          Choose a library, then click an available seat to book it. Sign in to keep a timed history.
-        </p>
+        <p className="eyebrow">{dict.seats.eyebrow}</p>
+        <h2>{dict.seats.title}</h2>
+        <p className="muted">{dict.seats.subtitle}</p>
       </div>
       <div className="tool-panel">
-        <label htmlFor="seatLibrary">Select library</label>
+        <label htmlFor="seatLibrary">{dict.seats.selectLibrary}</label>
         <select
           id="seatLibrary"
           value={selectedId}
           onChange={(event) => void handleChange(event.target.value)}
         >
-          <option value="">Choose a library</option>
+          <option value="">{dict.seats.chooseLibrary}</option>
           {libraries.map((library) => (
             <option key={library.id} value={library.id}>
               {library.name}
@@ -72,7 +69,7 @@ export default function SeatFinder({ libraries, libraryStatus, signedIn }: SeatF
             <>
               {selectedId ? (
                 <p>
-                  <Link href={`/libraries/${selectedId}`}>Open this library</Link>
+                  <Link href={`/libraries/${selectedId}`}>{dict.seats.openLibrary}</Link>
                 </p>
               ) : null}
               {selectedId ? (
@@ -86,7 +83,7 @@ export default function SeatFinder({ libraries, libraryStatus, signedIn }: SeatF
               ) : null}
             </>
           ) : null}
-          {!error && !seats ? message : null}
+          {!error && !seats ? (selectedId ? dict.seats.chooseToView : dict.seats.idle) : null}
         </div>
       </div>
     </section>

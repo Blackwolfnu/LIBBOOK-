@@ -9,7 +9,7 @@ A beginner-friendly full-stack library discovery demo built with Next.js, React,
 - Search books by title or author, check available copies, and reserve a book
 - Review current bookings and full seat/book history with times, including a filter for a specific library
 - Responsive interface for desktop and mobile
-
+- Language switcher for English (default), Telugu, and Hindi
 - Email + password accounts (sign up, email confirmation, sign in, sign out, forgot/reset password, account page) powered by Supabase Auth
 
 ## Accounts setup (Supabase dashboard)
@@ -17,7 +17,7 @@ A beginner-friendly full-stack library discovery demo built with Next.js, React,
 2. **Authentication → URL Configuration**: set *Site URL* to your app URL (e.g. `http://localhost:3000`) and add `http://localhost:3000/auth/callback` (and your production URL's `/auth/callback`) to *Redirect URLs*.
 3. Optional: set `NEXT_PUBLIC_SITE_URL` in `.env.local` so email links always use that URL.
 
-Pages: `/about`, `/contact`, and `/terms` (available before and after sign-in), `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/account` and `/bookings` (signed-in only). Creating an account requires agreeing to the Terms and Conditions. Contact email: `yadagil168@nspremium.com`. `src/proxy.ts` refreshes the session cookie and redirects guests away from `/account` and `/bookings`.
+Pages: `/about`, `/contact`, `/terms`, and `/privacy` (available before and after sign-in), `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/account` and `/bookings` (signed-in only). Creating an account requires agreeing to the Terms and Conditions and Privacy Disclaimer. The header language switcher supports English (default), Telugu, and Hindi, and remembers the choice in a cookie. Contact email: `yadagil168@nspremium.com`. `src/proxy.ts` refreshes the session cookie and redirects guests away from `/account` and `/bookings`.
 
 ## Technology stack
 - Next.js

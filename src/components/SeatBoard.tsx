@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { bookSeat, fetchSeats, type Seat } from "@/lib/api";
+import { fill } from "@/lib/i18n/fill";
 
 type SeatBoardProps = {
   libraryId: number;
@@ -22,6 +24,7 @@ export default function SeatBoard({
   signedIn = false,
   loginHref = "/login?next=%2Fbookings",
 }: SeatBoardProps) {
+  const { dict } = useI18n();
   const [seats, setSeats] = useState(initialSeats);
   const [status, setStatus] = useState<SeatStatus | null>(null);
   const [bookingId, setBookingId] = useState<number | null>(null);
@@ -33,7 +36,7 @@ export default function SeatBoard({
     if (!signedIn) {
       setStatus({
         kind: "error",
-        text: "Sign in to book a seat and keep your booking history.",
+        text: dict.seats.signInToBook,
       });
       return;
     }
@@ -41,7 +44,7 @@ export default function SeatBoard({
     if (!seat.available) {
       setStatus({
         kind: "error",
-        text: "This seat is already occupied.",
+        text: dict.seats.alreadyOccupied,
       });
       return;
     }
@@ -56,8 +59,7 @@ export default function SeatBoard({
       );
       setStatus({ kind: "success", text: result.message });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Could not book this seat.";
+      const message = error instanceof Error ? error.message : dict.seats.bookError;
       setStatus({ kind: "error", text: message });
 
       try {
@@ -72,32 +74,30 @@ export default function SeatBoard({
   }
 
   if (seats.length === 0) {
-    return <p className="muted">Seat information is not available for this library yet.</p>;
+    return <p className="muted">{dict.seats.none}</p>;
   }
 
   return (
     <>
       <p className="seat-summary">
-        <strong>
-          {available} of {seats.length} seats available
-        </strong>
+        <strong>{fill(dict.seats.summary, { available, total: seats.length })}</strong>
       </p>
       <p className="muted seat-hint">
         {signedIn ? (
-          "Click a green seat to book it."
+          dict.seats.clickHint
         ) : (
           <>
-            Sign in to book a seat. <Link href={loginHref}>Sign in</Link>
+            {dict.seats.signInHint} <Link href={loginHref}>{dict.seats.signIn}</Link>
           </>
         )}
       </p>
-      <div className="seat-grid" aria-label="Seat availability">
+      <div className="seat-grid" aria-label={dict.seats.gridLabel}>
         {seats.map((seat) => (
           <button
             type="button"
             className={`seat ${seat.available ? "available" : ""}`}
             key={seat.id}
-            aria-label={`${seat.seatCode}, ${seat.available ? "available" : "occupied"}`}
+            aria-label={`${seat.seatCode}, ${seat.available ? dict.seats.available : dict.seats.occupied}`}
             disabled={bookingId === seat.id}
             onClick={() => void handleSeatClick(seat)}
           >
@@ -105,12 +105,12 @@ export default function SeatBoard({
           </button>
         ))}
       </div>
-      <p className="legend">Green: available. Pink: occupied.</p>
+      <p className="legend">{dict.seats.legend}</p>
       {status ? (
         <p className={`seat-status ${status.kind}`} role="status" aria-live="polite">
           {status.text}{" "}
-          {status.kind === "success" ? <Link href="/bookings">View bookings</Link> : null}
-          {status.kind === "error" && !signedIn ? <Link href={loginHref}>Sign in</Link> : null}
+          {status.kind === "success" ? <Link href="/bookings">{dict.seats.viewBookings}</Link> : null}
+          {status.kind === "error" && !signedIn ? <Link href={loginHref}>{dict.seats.signIn}</Link> : null}
         </p>
       ) : null}
     </>

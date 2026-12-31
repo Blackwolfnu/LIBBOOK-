@@ -1,4 +1,5 @@
 import { findSeatsByLibraryId } from "@/lib/db";
+import { getI18n } from "@/lib/i18n/get-i18n";
 
 export async function GET(
   _request: Request,
@@ -6,9 +7,10 @@ export async function GET(
 ) {
   const { libraryId } = await params;
   const id = Number(libraryId);
+  const { dict } = await getI18n();
 
   if (!Number.isInteger(id) || id <= 0) {
-    return Response.json({ error: "Invalid library id." }, { status: 400 });
+    return Response.json({ error: dict.api.invalidLibraryId }, { status: 400 });
   }
 
   try {
@@ -16,6 +18,6 @@ export async function GET(
     return Response.json(seats);
   } catch (error) {
     console.error("Error fetching seats:", error);
-    return Response.json({ error: "Unable to load seats." }, { status: 500 });
+    return Response.json({ error: dict.api.loadSeats }, { status: 500 });
   }
 }

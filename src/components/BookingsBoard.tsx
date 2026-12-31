@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import EmptyState from "@/components/EmptyState";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { endBooking, type Booking, type Library } from "@/lib/api";
+import type { Dictionary } from "@/lib/i18n/en";
+import { fill } from "@/lib/i18n/fill";
 import { formatBookingTime } from "@/lib/library";
 
 type BookingsBoardProps = {
@@ -15,22 +18,22 @@ type BookingsBoardProps = {
 
 type ViewMode = "active" | "history";
 
-function bookingTitle(booking: Booking): string {
+function bookingTitle(booking: Booking, dict: Dictionary): string {
   if (booking.kind === "seat") {
-    return booking.seat ? `Seat ${booking.seat.seatCode}` : "Seat booking";
+    return booking.seat ? fill(dict.bookings.seatTitle, { code: booking.seat.seatCode }) : dict.bookings.seatFallback;
   }
-  return booking.book?.title ?? "Book reservation";
+  return booking.book?.title ?? dict.bookings.bookFallback;
 }
 
-function bookingDetail(booking: Booking): string {
-  if (booking.kind === "seat") return "Reading seat";
-  return booking.book ? `By ${booking.book.author}` : "Book reservation";
+function bookingDetail(booking: Booking, dict: Dictionary): string {
+  if (booking.kind === "seat") return dict.bookings.readingSeat;
+  return booking.book ? fill(dict.bookings.byAuthor, { author: booking.book.author }) : dict.bookings.bookFallback;
 }
 
-function statusLabel(booking: Booking): string {
-  if (booking.status === "active") return "Active";
-  if (booking.status === "cancelled") return "Cancelled";
-  return "Returned";
+function statusLabel(booking: Booking, dict: Dictionary): string {
+  if (booking.status === "active") return dict.bookings.active;
+  if (booking.status === "cancelled") return dict.bookings.cancelled;
+  return dict.bookings.returned;
 }
 
 export default function BookingsBoard({
@@ -39,6 +42,7 @@ export default function BookingsBoard({
   initialLibraryId = null,
   lockLibrary = false,
 }: BookingsBoardProps) {
+  const { locale, dict } = useI18n();
   const [bookings, setBookings] = useState(initialBookings);
   const [libraryId, setLibraryId] = useState(initialLibraryId ? String(initialLibraryId) : "");
   const [view, setView] = useState<ViewMode>("active");
@@ -65,7 +69,7 @@ export default function BookingsBoard({
       );
       setMessage(result.message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update this booking.");
+      setError(err instanceof Error ? err.message : dict.bookings.updateError);
     } finally {
       setBusyId(null);
     }
@@ -76,13 +80,13 @@ export default function BookingsBoard({
       <div className="bookings-toolbar">
         {lockLibrary ? null : (
           <div>
-            <label htmlFor="bookingLibrary">Library</label>
+            <label htmlFor="bookingLibrary">{dict.bookings.library}</label>
             <select
               id="bookingLibrary"
               value={libraryId}
               onChange={(event) => setLibraryId(event.target.value)}
             >
-              <option value="">All libraries</option>
+              <option value="">{dict.bookings.allLibraries}</option>
               {libraries.map((library) => (
                 <option key={library.id} value={library.id}>
                   {library.name}
@@ -91,7 +95,7 @@ export default function BookingsBoard({
             </select>
           </div>
         )}
-        <div className="bookings-tabs" role="tablist" aria-label="Booking views">
+        <div className="bookings-tabs" role="tablist" aria-label={dict.bookings.views}>
           <button
             type="button"
             role="tab"
@@ -99,7 +103,7 @@ export default function BookingsBoard({
             className={view === "active" ? "booking-tab active" : "booking-tab"}
             onClick={() => setView("active")}
           >
-            Current bookings
+            {dict.bookings.current}
           </button>
           <button
             type="button"
@@ -108,7 +112,7 @@ export default function BookingsBoard({
             className={view === "history" ? "booking-tab active" : "booking-tab"}
             onClick={() => setView("history")}
           >
-            Full history
+            {dict.bookings.history}
           </button>
         </div>
       </div>
@@ -126,12 +130,8 @@ export default function BookingsBoard({
 
       {filtered.length === 0 ? (
         <EmptyState
-          title={view === "active" ? "Nothing active on the radar" : "No history yet"}
-          text={
-            view === "active"
-              ? "No active seat or book bookings in this view."
-              : "No booking history in this view yet."
-          }
+          title={view === "active" ? dict.bookings.emptyActiveTitle : dict.bookings.emptyHistoryTitle}
+          text={view === "active" ? dict.bookings.emptyActiveText : dict.bookings.emptyHistoryText}
         />
       ) : (
         <div className="booking-list">
@@ -139,12 +139,14 @@ export default function BookingsBoard({
             <article className="booking-card" key={booking.id}>
               <div className="booking-card-top">
                 <div>
-                  <p className="eyebrow">{booking.kind === "seat" ? "SEAT" : "BOOK"}</p>
-                  <h3>{bookingTitle(booking)}</h3>
-                  <p className="muted">{bookingDetail(booking)}</p>
+                  <p className="eyebrow">
+                    {booking.kind === "seat" ? dict.bookings.seatEyebrow : dict.bookings.bookEyebrow}
+                  </p>
+                  <h3>{bookingTitle(booking, dict)}</h3>
+                  <p className="muted">{bookingDetail(booking, dict)}</p>
                 </div>
                 <span className={`status-pill ${booking.status === "active" ? "open" : "unknown"}`}>
-                  {statusLabel(booking)}
+                  {statusLabel(booking, dict)}
                 </span>
               </div>
               <p>
@@ -154,12 +156,14 @@ export default function BookingsBoard({
               </p>
               <dl className="booking-times">
                 <div>
-                  <dt>Booked</dt>
-                  <dd>{formatBookingTime(booking.bookedAt)}</dd>
+                  <dt>{dict.bookings.booked}</dt>
+                  <dd>{formatBookingTime(booking.bookedAt, locale)}</dd>
                 </div>
                 <div>
-                  <dt>{booking.kind === "seat" ? "Ended" : "Returned"}</dt>
-                  <dd>{booking.endedAt ? formatBookingTime(booking.endedAt) : "Still active"}</dd>
+                  <dt>{booking.kind === "seat" ? dict.bookings.ended : dict.bookings.returnedAt}</dt>
+                  <dd>
+                    {booking.endedAt ? formatBookingTime(booking.endedAt, locale) : dict.bookings.stillActive}
+                  </dd>
                 </div>
               </dl>
               {booking.status === "active" ? (
@@ -169,7 +173,7 @@ export default function BookingsBoard({
                   disabled={busyId === booking.id}
                   onClick={() => void handleEnd(booking)}
                 >
-                  {booking.kind === "seat" ? "Cancel seat" : "Return book"}
+                  {booking.kind === "seat" ? dict.bookings.cancelSeat : dict.bookings.returnBook}
                 </button>
               ) : null}
             </article>

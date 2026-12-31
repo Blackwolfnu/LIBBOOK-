@@ -1,14 +1,17 @@
 import Link from "next/link";
 import EmptyState from "@/components/EmptyState";
+import { getI18n } from "@/lib/i18n/get-i18n";
 
-export default function LibraryNotFound() {
+export default async function LibraryNotFound() {
+  const { dict } = await getI18n();
+
   return (
     <section className="section library-page">
-      <p className="eyebrow">LIBRARIES</p>
-      <h1>Library not found</h1>
-      <EmptyState title="Off the radar" text="That library is not in the catalog." />
+      <p className="eyebrow">{dict.libraryPage.notFoundEyebrow}</p>
+      <h1>{dict.libraryPage.notFoundHeading}</h1>
+      <EmptyState title={dict.libraryPage.offRadarTitle} text={dict.libraryPage.offRadarText} />
       <Link className="primary-btn" href="/#libraries">
-        Browse libraries
+        {dict.libraryPage.browse}
       </Link>
     </section>
   );

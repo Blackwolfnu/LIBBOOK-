@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import type { AuthFormState } from "@/app/actions/auth";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 export type AuthField = {
   name: string;
@@ -25,7 +26,7 @@ type AuthFormProps = {
   hidden?: Record<string, string>;
   /** Hide the form once a success message is shown (e.g. "check your email"). */
   hideOnSuccess?: boolean;
-  /** Require agreement to the Terms and Conditions before submit. */
+  /** Require agreement to the Terms and Conditions and Privacy Disclaimer before submit. */
   requireTerms?: boolean;
 };
 
@@ -33,12 +34,14 @@ export default function AuthForm({
   action,
   fields,
   submitLabel,
-  pendingLabel = "Please wait...",
+  pendingLabel,
   hidden,
   hideOnSuccess = false,
   requireTerms = false,
 }: AuthFormProps) {
+  const { dict } = useI18n();
   const [state, formAction, pending] = useActionState(action, undefined);
+  const waitLabel = pendingLabel ?? dict.auth.pleaseWait;
 
   if (hideOnSuccess && state?.message) {
     return (
@@ -82,11 +85,13 @@ export default function AuthForm({
             name="acceptTerms"
             value="on"
             required
-            aria-label="I agree to the Terms and Conditions"
+            aria-label={dict.auth.agreeAria}
           />
           <span>
-            <label htmlFor="auth-acceptTerms">I agree to the </label>
-            <Link href="/terms">Terms and Conditions</Link>
+            <label htmlFor="auth-acceptTerms">{dict.auth.agreeBefore}</label>
+            <Link href="/terms">{dict.auth.terms}</Link>
+            <label htmlFor="auth-acceptTerms">{dict.auth.agreeAnd}</label>
+            <Link href="/privacy">{dict.auth.privacy}</Link>
           </span>
         </div>
       ) : null}
@@ -103,7 +108,7 @@ export default function AuthForm({
       ) : null}
 
       <button type="submit" disabled={pending}>
-        {pending ? pendingLabel : submitLabel}
+        {pending ? waitLabel : submitLabel}
       </button>
     </form>
   );

@@ -1,27 +1,27 @@
 import Image from "next/image";
+import { getI18n } from "@/lib/i18n/get-i18n";
 
-export default function Hero() {
+export default async function Hero() {
+  const { dict } = await getI18n();
+
   return (
     <section className="hero">
       <div className="hero-copy">
-        <p className="eyebrow">SCAN. FIND. READ.</p>
+        <p className="eyebrow">{dict.hero.eyebrow}</p>
         <h1>
-          Find a library.
+          {dict.hero.title}
           <br />
-          <span>Lock in a seat or a title.</span>
+          <span>{dict.hero.titleAccent}</span>
         </h1>
-        <p className="hero-text">
-          Book-Radar scans libraries in Tirupati and Chittoor so you can check seats, track books,
-          and keep your booking history in one place.
-        </p>
+        <p className="hero-text">{dict.hero.text}</p>
         <a className="primary-btn" href="#libraries">
-          Scan nearby libraries
+          {dict.hero.cta}
         </a>
       </div>
       <div className="hero-art">
         <Image
           src="/brand/generated-hero.webp"
-          alt="A library reading desk with a radar scan and location pins"
+          alt={dict.hero.imageAlt}
           width={1152}
           height={864}
           sizes="(max-width: 1100px) 100vw, 45vw"

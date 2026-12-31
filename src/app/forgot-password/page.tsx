@@ -4,27 +4,34 @@ import { requestPasswordReset } from "@/app/actions/auth";
 import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
 import { BRAND_NAME } from "@/lib/brand";
+import { fill } from "@/lib/i18n/fill";
+import { getI18n } from "@/lib/i18n/get-i18n";
 
-export const metadata: Metadata = { title: `Reset password | ${BRAND_NAME}` };
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
+  return { title: fill(dict.auth.resetTitle, { brand: BRAND_NAME }) };
+}
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const { dict } = await getI18n();
+
   return (
     <AuthShell
-      eyebrow="ACCOUNT HELP"
-      title="Reset your password"
-      description="Enter your email and we'll send you a link to choose a new password."
+      eyebrow={dict.auth.helpEyebrow}
+      title={dict.auth.resetHeading}
+      description={dict.auth.resetLead}
       footer={
         <span>
-          Remembered it? <Link href="/login">Back to sign in</Link>
+          {dict.auth.remembered} <Link href="/login">{dict.auth.backToSignIn}</Link>
         </span>
       }
     >
       <AuthForm
         action={requestPasswordReset}
-        submitLabel="Send reset link"
-        pendingLabel="Sending..."
+        submitLabel={dict.auth.sendReset}
+        pendingLabel={dict.auth.sending}
         hideOnSuccess
-        fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]}
+        fields={[{ name: "email", label: dict.auth.email, type: "email", autoComplete: "email" }]}
       />
     </AuthShell>
   );

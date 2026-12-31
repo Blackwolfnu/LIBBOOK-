@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { logout } from "@/app/actions/auth";
 import BrandLogo from "@/components/BrandLogo";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 type SiteHeaderProps = {
   signedIn: boolean;
@@ -14,6 +16,7 @@ type SiteHeaderProps = {
 
 export default function SiteHeader({ signedIn, displayName, email }: SiteHeaderProps) {
   const pathname = usePathname();
+  const { dict } = useI18n();
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const open = menuPath === pathname;
   const menuId = useId();
@@ -42,38 +45,26 @@ export default function SiteHeader({ signedIn, displayName, email }: SiteHeaderP
     <header className={`topbar${open ? " nav-open" : ""}`}>
       <BrandLogo onClick={closeMenu} />
 
-      <button
-        type="button"
-        className="nav-toggle"
-        aria-expanded={open}
-        aria-controls={menuId}
-        aria-label={open ? "Close menu" : "Open menu"}
-        onClick={() => setMenuPath((current) => (current === pathname ? null : pathname))}
-      >
-        <span className="nav-toggle-bars" aria-hidden="true" />
-        <span className="nav-toggle-label">{open ? "Close" : "Menu"}</span>
-      </button>
-
       <div className="topbar-panel" id={menuId}>
         <nav>
           <Link href="/#libraries" onClick={closeMenu}>
-            Libraries
+            {dict.nav.libraries}
           </Link>
           <Link href="/#seats" onClick={closeMenu}>
-            Seat Finder
+            {dict.nav.seats}
           </Link>
           <Link href="/#books" onClick={closeMenu}>
-            Book Checker
+            {dict.nav.books}
           </Link>
           <Link href="/about" onClick={closeMenu}>
-            About
+            {dict.nav.about}
           </Link>
           <Link href="/contact" onClick={closeMenu}>
-            Contact
+            {dict.nav.contact}
           </Link>
           {signedIn ? (
             <Link href="/bookings" onClick={closeMenu}>
-              My bookings
+              {dict.nav.bookings}
             </Link>
           ) : null}
         </nav>
@@ -85,21 +76,36 @@ export default function SiteHeader({ signedIn, displayName, email }: SiteHeaderP
               </Link>
               <form action={logout}>
                 <button type="submit" className="secondary-btn">
-                  Sign out
+                  {dict.nav.signOut}
                 </button>
               </form>
             </>
           ) : (
             <>
               <Link href="/login" className="auth-nav-link" onClick={closeMenu}>
-                Sign in
+                {dict.nav.signIn}
               </Link>
               <Link href="/signup" className="primary-btn small" onClick={closeMenu}>
-                Sign up
+                {dict.nav.signUp}
               </Link>
             </>
           )}
         </div>
+      </div>
+
+      <div className="topbar-tools">
+        <LanguageSwitcher />
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={open ? dict.nav.closeMenu : dict.nav.openMenu}
+          onClick={() => setMenuPath((current) => (current === pathname ? null : pathname))}
+        >
+          <span className="nav-toggle-bars" aria-hidden="true" />
+          <span className="nav-toggle-label">{open ? dict.nav.close : dict.nav.menu}</span>
+        </button>
       </div>
     </header>
   );

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import BookCover from "@/components/BookCover";
 import EmptyState from "@/components/EmptyState";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import ReserveBookButton from "@/components/ReserveBookButton";
 import { bookBook, fetchBooks, type Book } from "@/lib/api";
+import { fill } from "@/lib/i18n/fill";
 import { copiesAfterReserve, formatCopyCount } from "@/lib/library";
 
 type BookCheckerProps = {
@@ -13,9 +15,9 @@ type BookCheckerProps = {
 };
 
 export default function BookChecker({ signedIn }: BookCheckerProps) {
+  const { dict } = useI18n();
   const [query, setQuery] = useState("");
   const [books, setBooks] = useState<Book[] | null>(null);
-  const [message, setMessage] = useState("Book results will appear here.");
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [reserveStatus, setReserveStatus] = useState<{ kind: "success" | "error"; text: string } | null>(
@@ -27,10 +29,9 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
     try {
       const data = await fetchBooks(search);
       setBooks(data);
-      setMessage(data.length ? "" : "No matching books found.");
     } catch {
       setBooks(null);
-      setError("Could not search books.");
+      setError(dict.books.searchError);
     }
   }
 
@@ -42,18 +43,17 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
         if (cancelled) return;
         setError("");
         setBooks(data);
-        setMessage(data.length ? "" : "No matching books found.");
       })
       .catch(() => {
         if (cancelled) return;
         setBooks(null);
-        setError("Could not search books.");
+        setError(dict.books.searchError);
       });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dict.books.searchError]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,7 +87,7 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
     } catch (err) {
       setReserveStatus({
         kind: "error",
-        text: err instanceof Error ? err.message : "Could not reserve this book.",
+        text: err instanceof Error ? err.message : dict.books.reserveError,
       });
     } finally {
       setBusyId(null);
@@ -97,19 +97,19 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
   return (
     <section className="section split-section" id="books">
       <div>
-        <p className="eyebrow">FIND YOUR NEXT READ</p>
-        <h2>Book checker</h2>
-        <p className="muted">Search by book title or author, then reserve an available copy.</p>
+        <p className="eyebrow">{dict.books.eyebrow}</p>
+        <h2>{dict.books.title}</h2>
+        <p className="muted">{dict.books.subtitle}</p>
       </div>
       <div className="tool-panel">
         <form className="search-row compact" onSubmit={handleSubmit}>
           <input
             id="bookSearch"
-            placeholder="Search books or authors"
+            placeholder={dict.books.placeholder}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <button type="submit">Find book</button>
+          <button type="submit">{dict.books.find}</button>
         </form>
         <div id="bookResults" className="result-area">
           {error ? error : null}
@@ -119,16 +119,16 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
                   <BookCover title={book.title} author={book.author} />
                   <div className="book-details">
                     <strong>{book.title}</strong>
-                    <span>By {book.author}</span>
+                    <span>{fill(dict.books.byAuthor, { author: book.author })}</span>
                     <div className="book-library">
                       <Link href={`/libraries/${book.library.id}`}>
                         {book.library.name}, {book.library.city}
                       </Link>
-                      <span>Hours: {book.library.openingHours}</span>
+                      <span>{fill(dict.books.hours, { hours: book.library.openingHours })}</span>
                     </div>
                     <div className="book-row-actions">
                       <span className={book.availableCopies > 0 ? "available-text" : "unavailable-text"}>
-                        {formatCopyCount(book.availableCopies)}
+                        {formatCopyCount(book.availableCopies, dict)}
                       </span>
                       {book.availableCopies > 0 ? (
                         <ReserveBookButton
@@ -144,13 +144,15 @@ export default function BookChecker({ signedIn }: BookCheckerProps) {
               ))
             : null}
           {!error && books && books.length === 0 ? (
-            <EmptyState title="No matching books" text="Try another title or author." />
+            <EmptyState title={dict.books.emptyTitle} text={dict.books.emptyText} />
           ) : null}
-          {!error && !books ? message : null}
+          {!error && !books ? dict.books.idle : null}
           {reserveStatus ? (
             <p className={`seat-status ${reserveStatus.kind}`} role="status">
               {reserveStatus.text}{" "}
-              {reserveStatus.kind === "success" ? <Link href="/bookings">View bookings</Link> : null}
+              {reserveStatus.kind === "success" ? (
+                <Link href="/bookings">{dict.books.viewBookings}</Link>
+              ) : null}
             </p>
           ) : null}
         </div>

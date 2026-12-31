@@ -8,6 +8,9 @@ import type { Book, Booking, Library, Seat } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { BRAND_NAME } from "@/lib/brand";
 import { BookingError, findBooks, findLibraryById, findSeatsByLibraryId, findUserBookings } from "@/lib/db";
+import { localizeApiMessage } from "@/lib/i18n/api-messages";
+import { fill } from "@/lib/i18n/fill";
+import { getI18n } from "@/lib/i18n/get-i18n";
 import {
   formatLibraryPlace,
   getOpenStatus,
@@ -26,17 +29,18 @@ function parseLibraryId(value: string): number | null {
 export async function generateMetadata({ params }: LibraryPageProps): Promise<Metadata> {
   const { libraryId } = await params;
   const id = parseLibraryId(libraryId);
-  if (id == null) return { title: `Library not found | ${BRAND_NAME}` };
+  const { dict } = await getI18n();
+  if (id == null) return { title: fill(dict.libraryPage.notFoundTitle, { brand: BRAND_NAME }) };
 
   try {
     const library = await findLibraryById(id);
-    if (!library) return { title: `Library not found | ${BRAND_NAME}` };
+    if (!library) return { title: fill(dict.libraryPage.notFoundTitle, { brand: BRAND_NAME }) };
     return {
       title: `${library.name} | ${BRAND_NAME}`,
-      description: `Hours, seats, and books at ${library.name} in ${library.city}.`,
+      description: fill(dict.libraryPage.metaDescription, { name: library.name, city: library.city }),
     };
   } catch {
-    return { title: `Library | ${BRAND_NAME}` };
+    return { title: fill(dict.libraryPage.libraryTitle, { brand: BRAND_NAME }) };
   }
 }
 
@@ -44,6 +48,7 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
   const { libraryId } = await params;
   const id = parseLibraryId(libraryId);
   if (id == null) notFound();
+  const { dict } = await getI18n();
 
   let library: Library | null;
   try {
@@ -52,10 +57,10 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
     return (
       <section className="section library-page">
         <Link className="back-link" href="/#libraries">
-          All libraries
+          {dict.libraryPage.allLibraries}
         </Link>
-        <h1>This library could not be loaded</h1>
-        <p className="muted">Please try again in a moment.</p>
+        <h1>{dict.libraryPage.loadErrorTitle}</h1>
+        <p className="muted">{dict.libraryPage.loadErrorText}</p>
       </section>
     );
   }
@@ -72,7 +77,7 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
   try {
     [seats, books] = await Promise.all([findSeatsByLibraryId(id), findBooks("", id)]);
   } catch {
-    detailsError = "Seats and books could not be loaded right now.";
+    detailsError = dict.libraryPage.detailsError;
   }
 
   if (user) {
@@ -81,8 +86,8 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
     } catch (error) {
       bookingsError =
         error instanceof BookingError
-          ? error.message
-          : "Your bookings at this library could not be loaded.";
+          ? localizeApiMessage(dict, error.message)
+          : dict.libraryPage.bookingsError;
     }
   }
 
@@ -94,14 +99,14 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
     <article className="library-page">
       <section className="library-hero">
         <Link className="back-link" href="/#libraries">
-          All libraries
+          {dict.libraryPage.allLibraries}
         </Link>
         <p className="eyebrow">{library.city}</p>
         <h1>{library.name}</h1>
         <p className="library-place">{place}</p>
         <div className="library-meta">
-          <span className={`status-pill ${status}`}>{openStatusLabel(status)}</span>
-          <span>Hours: {library.openingHours}</span>
+          <span className={`status-pill ${status}`}>{openStatusLabel(status, dict)}</span>
+          <span>{fill(dict.libraryPage.hours, { hours: library.openingHours })}</span>
         </div>
         <a
           className="primary-btn"
@@ -109,7 +114,7 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Get directions
+          {dict.libraryPage.directions}
         </a>
       </section>
 
@@ -120,8 +125,8 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
       ) : (
         <div className="library-panels">
           <section className="section library-panel" id="seats">
-            <p className="eyebrow">PLAN YOUR VISIT</p>
-            <h2>Seats</h2>
+            <p className="eyebrow">{dict.libraryPage.seatsEyebrow}</p>
+            <h2>{dict.libraryPage.seatsTitle}</h2>
             <SeatBoard
               libraryId={id}
               initialSeats={seats}
@@ -131,16 +136,16 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
           </section>
 
           <section className="section library-panel" id="books">
-            <p className="eyebrow">ON THE SHELF</p>
-            <h2>Books</h2>
+            <p className="eyebrow">{dict.libraryPage.booksEyebrow}</p>
+            <h2>{dict.libraryPage.booksTitle}</h2>
             <LibraryBooks books={books} signedIn={Boolean(user)} />
           </section>
         </div>
       )}
 
       <section className="section library-bookings" id="my-bookings">
-        <p className="eyebrow">YOUR ACTIVITY HERE</p>
-        <h2>Bookings at this library</h2>
+        <p className="eyebrow">{dict.libraryPage.activityEyebrow}</p>
+        <h2>{dict.libraryPage.bookingsTitle}</h2>
         {user ? (
           bookingsError ? (
             <p className="muted">{bookingsError}</p>
@@ -154,8 +159,8 @@ export default async function LibraryPage({ params }: LibraryPageProps) {
           )
         ) : (
           <p className="muted">
-            <Link href={loginHref}>Sign in</Link> to see the seats and books you booked here, with
-            the full history and times.
+            <Link href={loginHref}>{dict.libraryPage.signInPromptBefore}</Link>
+            {dict.libraryPage.signInPromptAfter}
           </p>
         )}
       </section>

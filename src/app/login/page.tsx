@@ -5,48 +5,54 @@ import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
 import { safeNextPath } from "@/lib/auth";
 import { BRAND_NAME } from "@/lib/brand";
+import { fill } from "@/lib/i18n/fill";
+import { getI18n } from "@/lib/i18n/get-i18n";
 
-export const metadata: Metadata = { title: `Sign in | ${BRAND_NAME}` };
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
+  return { title: fill(dict.auth.signInTitle, { brand: BRAND_NAME }) };
+}
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const rawNext = Array.isArray(params.next) ? params.next[0] : params.next;
   const next = safeNextPath(rawNext, "/account");
   const linkError = params.error === "link_invalid";
+  const { dict } = await getI18n();
 
   return (
     <AuthShell
-      eyebrow="WELCOME BACK"
-      title="Sign in"
-      description="Sign in to manage your Book-Radar account."
+      eyebrow={dict.auth.welcomeEyebrow}
+      title={dict.auth.signInHeading}
+      description={dict.auth.signInLead}
       notice={
         linkError
           ? {
               kind: "error",
-              text: "That link is invalid or has expired. Please sign in or request a new one.",
+              text: dict.auth.linkInvalid,
             }
           : null
       }
       footer={
         <>
-          <Link href="/forgot-password">Forgot your password?</Link>
+          <Link href="/forgot-password">{dict.auth.forgot}</Link>
           <span>
-            New to Book-Radar? <Link href="/signup">Create an account</Link>
+            {dict.auth.newHere} <Link href="/signup">{dict.auth.createAccount}</Link>
           </span>
         </>
       }
     >
       <AuthForm
         action={login}
-        submitLabel="Sign in"
-        pendingLabel="Signing in..."
+        submitLabel={dict.auth.signIn}
+        pendingLabel={dict.auth.signingIn}
         hidden={{ next }}
         requireTerms
         fields={[
-          { name: "email", label: "Email", type: "email", autoComplete: "email" },
+          { name: "email", label: dict.auth.email, type: "email", autoComplete: "email" },
           {
             name: "password",
-            label: "Password",
+            label: dict.auth.password,
             type: "password",
             autoComplete: "current-password",
           },

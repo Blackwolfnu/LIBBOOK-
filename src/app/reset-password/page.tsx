@@ -5,20 +5,26 @@ import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
 import { getCurrentUser } from "@/lib/auth";
 import { BRAND_NAME } from "@/lib/brand";
+import { fill } from "@/lib/i18n/fill";
+import { getI18n } from "@/lib/i18n/get-i18n";
 
-export const metadata: Metadata = { title: `Choose a new password | ${BRAND_NAME}` };
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
+  return { title: fill(dict.auth.newPasswordTitle, { brand: BRAND_NAME }) };
+}
 
 export default async function ResetPasswordPage() {
   // Arrive here from the emailed reset link, which signs the user in briefly.
   const user = await getCurrentUser();
+  const { dict } = await getI18n();
 
   if (!user) {
     return (
       <AuthShell
-        eyebrow="ACCOUNT HELP"
-        title="Link expired"
-        description="This password reset link is invalid or has expired."
-        footer={<Link href="/forgot-password">Request a new link</Link>}
+        eyebrow={dict.auth.helpEyebrow}
+        title={dict.auth.linkExpired}
+        description={dict.auth.resetExpired}
+        footer={<Link href="/forgot-password">{dict.auth.requestNew}</Link>}
       >
         {null}
       </AuthShell>
@@ -27,25 +33,25 @@ export default async function ResetPasswordPage() {
 
   return (
     <AuthShell
-      eyebrow="ACCOUNT HELP"
-      title="Choose a new password"
-      description={`Setting a new password for ${user.email}.`}
+      eyebrow={dict.auth.helpEyebrow}
+      title={dict.auth.choosePassword}
+      description={fill(dict.auth.settingPassword, { email: user.email })}
     >
       <AuthForm
         action={updatePassword}
-        submitLabel="Update password"
-        pendingLabel="Updating..."
+        submitLabel={dict.auth.updatePassword}
+        pendingLabel={dict.auth.updating}
         fields={[
           {
             name: "password",
-            label: "New password",
+            label: dict.auth.newPassword,
             type: "password",
             autoComplete: "new-password",
             minLength: 8,
           },
           {
             name: "confirmPassword",
-            label: "Confirm new password",
+            label: dict.auth.confirmNewPassword,
             type: "password",
             autoComplete: "new-password",
           },

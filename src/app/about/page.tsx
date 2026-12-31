@@ -4,80 +4,70 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { fill } from "@/lib/i18n/fill";
+import { getI18n } from "@/lib/i18n/get-i18n";
 
-export const metadata: Metadata = {
-  title: `About | ${BRAND_NAME}`,
-  description:
-    "Learn how Book-Radar helps you discover libraries in Tirupati and Chittoor, check seats and books, and keep a booking history.",
-};
-
-const features = [
-  {
-    eyebrow: "DISCOVER",
-    title: "Find nearby libraries",
-    text: "Search Tirupati Regional Library, Tirupati Central Library, and Chittoor District Central Library by name or city, then open directions.",
-    image: "/brand/feature-libraries.svg",
-  },
-  {
-    eyebrow: "PLAN YOUR VISIT",
-    title: "Check seats and books",
-    text: "See sample seat availability and look up titles by book name or author before you travel.",
-    image: "/brand/feature-seats.svg",
-  },
-  {
-    eyebrow: "YOUR ACTIVITY",
-    title: "Book and keep a history",
-    text: "Sign in to reserve a seat or a book, then review current bookings and past visits with times.",
-    image: "/brand/feature-books.svg",
-  },
-];
-
-const steps = [
-  {
-    number: "01",
-    title: "Browse without an account",
-    text: "Search libraries, check seats, and look up books as a guest.",
-  },
-  {
-    number: "02",
-    title: "Sign in to reserve",
-    text: "Create an account to book an available seat or reserve a copy.",
-  },
-  {
-    number: "03",
-    title: "Review your bookings",
-    text: "Open My bookings to see current reservations and full history.",
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
+  return {
+    title: fill(dict.about.pageTitle, { brand: BRAND_NAME }),
+    description: dict.about.metaDescription,
+  };
+}
 
 export default async function AboutPage() {
   const user = await getCurrentUser();
+  const { dict } = await getI18n();
   const displayName = user?.fullName || user?.email.split("@")[0];
+
+  const features = [
+    {
+      eyebrow: dict.about.feature1Eyebrow,
+      title: dict.about.feature1Title,
+      text: dict.about.feature1Text,
+      image: "/brand/feature-libraries.svg",
+    },
+    {
+      eyebrow: dict.about.feature2Eyebrow,
+      title: dict.about.feature2Title,
+      text: dict.about.feature2Text,
+      image: "/brand/feature-seats.svg",
+    },
+    {
+      eyebrow: dict.about.feature3Eyebrow,
+      title: dict.about.feature3Title,
+      text: dict.about.feature3Text,
+      image: "/brand/feature-books.svg",
+    },
+  ];
+
+  const steps = [
+    { number: "01", title: dict.about.step1Title, text: dict.about.step1Text },
+    { number: "02", title: dict.about.step2Title, text: dict.about.step2Text },
+    { number: "03", title: dict.about.step3Title, text: dict.about.step3Text },
+  ];
 
   return (
     <article className="about-page">
       <section className="library-hero about-hero">
-        <p className="eyebrow">ABOUT BOOK-RADAR</p>
+        <p className="eyebrow">{dict.about.eyebrow}</p>
         <h1>
-          Scan the shelves.
+          {dict.about.title}
           <br />
-          <span>Find your next visit.</span>
+          <span>{dict.about.titleAccent}</span>
         </h1>
-        <p className="library-place about-lead">
-          Book-Radar helps readers in Tirupati and Chittoor find a library, check a seat or a title,
-          and keep track of bookings in one calm place.
-        </p>
+        <p className="library-place about-lead">{dict.about.lead}</p>
         <div className="about-hero-actions">
           <Link className="primary-btn" href="/#libraries">
-            Explore libraries
+            {dict.about.explore}
           </Link>
           {user ? (
             <Link className="secondary-btn about-secondary" href="/bookings">
-              My bookings
+              {dict.about.bookings}
             </Link>
           ) : (
             <Link className="secondary-btn about-secondary" href="/signup">
-              Create an account
+              {dict.about.createAccount}
             </Link>
           )}
         </div>
@@ -86,10 +76,10 @@ export default async function AboutPage() {
       <section className="section about-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">WHAT YOU CAN DO</p>
-            <h2>One place for libraries, seats, and books</h2>
+            <p className="eyebrow">{dict.about.featuresEyebrow}</p>
+            <h2>{dict.about.featuresTitle}</h2>
           </div>
-          <p>Search libraries, check availability, and keep a booking history.</p>
+          <p>{dict.about.featuresLead}</p>
         </div>
         <div className="cards">
           {features.map((feature) => (
@@ -112,12 +102,9 @@ export default async function AboutPage() {
 
       <section className="section about-section about-split">
         <div>
-          <p className="eyebrow">HOW IT WORKS</p>
-          <h2>Start as a guest. Sign in when you are ready.</h2>
-          <p className="muted">
-            You can use Book-Radar before creating an account. Signing in unlocks reservations and a
-            personal booking history.
-          </p>
+          <p className="eyebrow">{dict.about.howEyebrow}</p>
+          <h2>{dict.about.howTitle}</h2>
+          <p className="muted">{dict.about.howLead}</p>
         </div>
         <ol className="about-steps">
           {steps.map((step) => (
@@ -135,47 +122,47 @@ export default async function AboutPage() {
       <section className="section about-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">YOUR ACCESS</p>
-            <h2>{user ? `Welcome back${displayName ? `, ${displayName}` : ""}` : "Guest and member access"}</h2>
+            <p className="eyebrow">{dict.about.accessEyebrow}</p>
+            <h2>
+              {user
+                ? fill(dict.about.welcome, { name: displayName ? `, ${displayName}` : "" })
+                : dict.about.guestAccess}
+            </h2>
           </div>
-          <p>
-            {user
-              ? "You are signed in, so booking and history tools are ready to use."
-              : "Sign in when you want to reserve a seat or a book."}
-          </p>
+          <p>{user ? dict.about.signedInLead : dict.about.guestLead}</p>
         </div>
         <div className="about-access">
           <article className="library-card">
-            <p className="eyebrow">BEFORE SIGNING IN</p>
-            <h3>Browse freely</h3>
+            <p className="eyebrow">{dict.about.beforeEyebrow}</p>
+            <h3>{dict.about.browseFreely}</h3>
             <ul>
-              <li>Search libraries by name or city</li>
-              <li>Open Google Maps directions</li>
-              <li>View sample seat availability</li>
-              <li>Search books by title or author</li>
+              <li>{dict.about.guestItem1}</li>
+              <li>{dict.about.guestItem2}</li>
+              <li>{dict.about.guestItem3}</li>
+              <li>{dict.about.guestItem4}</li>
             </ul>
             {!user ? (
               <Link className="directions-link" href="/login?next=/about">
-                Sign in to book
+                {dict.about.signInToBook}
               </Link>
             ) : null}
           </article>
           <article className="library-card">
-            <p className="eyebrow">AFTER SIGNING IN</p>
-            <h3>Reserve and review</h3>
+            <p className="eyebrow">{dict.about.afterEyebrow}</p>
+            <h3>{dict.about.reserveReview}</h3>
             <ul>
-              <li>Book an available seat</li>
-              <li>Reserve an available book</li>
-              <li>See current bookings and full history</li>
-              <li>Manage your account details</li>
+              <li>{dict.about.memberItem1}</li>
+              <li>{dict.about.memberItem2}</li>
+              <li>{dict.about.memberItem3}</li>
+              <li>{dict.about.memberItem4}</li>
             </ul>
             {user ? (
               <Link className="directions-link" href="/account">
-                Open my account
+                {dict.about.openAccount}
               </Link>
             ) : (
               <Link className="directions-link" href="/signup">
-                Create an account
+                {dict.about.createAccount}
               </Link>
             )}
           </article>
@@ -183,39 +170,35 @@ export default async function AboutPage() {
       </section>
 
       <section className="section about-section about-note">
-        <p className="eyebrow">PROJECT SCOPE</p>
-        <h2>Real places, sample availability</h2>
-        <p className="muted">
-          Library names, addresses, and map pins are the real public libraries in Tirupati and
-          Chittoor. Seat counts and book copies are sample data for this demo. Book-Radar does not
-          connect to a live library catalogue.
-        </p>
+        <p className="eyebrow">{dict.about.scopeEyebrow}</p>
+        <h2>{dict.about.scopeTitle}</h2>
+        <p className="muted">{dict.about.scopeText}</p>
         <div className="about-hero-actions">
           <Link className="primary-btn" href="/">
-            Back to home
+            {dict.about.backHome}
           </Link>
           <Link className="secondary-btn about-secondary" href="/contact">
-            Contact us
+            {dict.about.contactUs}
           </Link>
         </div>
       </section>
 
       <section className="section about-section about-note">
-        <p className="eyebrow">CONTACT US</p>
-        <h2>Need help with Book-Radar?</h2>
+        <p className="eyebrow">{dict.about.contactEyebrow}</p>
+        <h2>{dict.about.helpTitle}</h2>
         <p className="muted">
-          Email us at{" "}
+          {dict.about.emailBefore}
           <a className="contact-email" href={CONTACT_MAILTO}>
             {CONTACT_EMAIL}
           </a>
-          .
+          {dict.about.emailAfter}
         </p>
         <div className="about-hero-actions">
           <a className="primary-btn" href={CONTACT_MAILTO}>
-            Send an email
+            {dict.about.sendEmail}
           </a>
           <Link className="secondary-btn about-secondary" href="/contact">
-            Open contact page
+            {dict.about.openContact}
           </Link>
         </div>
       </section>

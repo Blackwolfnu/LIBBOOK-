@@ -14,6 +14,53 @@
   --page-gutter: max(clamp(20px, 6vw, 80px), calc((100% - 1100px) / 2));
 }
 
+html[lang="te"] {
+  --font-sans: var(--font-telugu), var(--font-outfit), sans-serif;
+  --font-display: var(--font-telugu), var(--font-fraunces), serif;
+}
+
+html[lang="hi"] {
+  --font-sans: var(--font-hindi), var(--font-outfit), sans-serif;
+  --font-display: var(--font-hindi), var(--font-fraunces), serif;
+}
+
+html[lang="te"] h1,
+html[lang="hi"] h1,
+html[lang="te"] h2,
+html[lang="hi"] h2 {
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lang-switch select {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -53,7 +100,7 @@ video {
   padding: 0 var(--page-gutter);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 16px;
   background: rgba(255, 253, 248, 0.94);
   border-bottom: 1px solid var(--line);
@@ -106,6 +153,7 @@ video {
   display: flex;
   align-items: center;
   gap: 28px;
+  margin-left: auto;
 }
 
 .topbar nav a {
@@ -124,7 +172,6 @@ video {
   display: none;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
   background: #fff;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -1285,6 +1332,10 @@ footer a:hover {
     display: inline-flex;
   }
 
+  .topbar-tools {
+    margin-left: auto;
+  }
+
   .topbar-panel {
     display: none;
     width: 100%;
@@ -1302,6 +1353,7 @@ footer a:hover {
   .topbar nav {
     display: grid;
     gap: 4px;
+    margin-left: 0;
   }
 
   .topbar nav a {

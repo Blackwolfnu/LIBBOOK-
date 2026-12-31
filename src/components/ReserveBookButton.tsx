@@ -1,3 +1,8 @@
+"use client";
+
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { fill } from "@/lib/i18n/fill";
+
 type ReserveBookButtonProps = {
   title: string;
   signedIn: boolean;
@@ -11,11 +16,12 @@ export default function ReserveBookButton({
   busy,
   onReserve,
 }: ReserveBookButtonProps) {
+  const { dict } = useI18n();
   const label = busy
-    ? `Reserving ${title}`
+    ? fill(dict.books.reserving, { title })
     : signedIn
-      ? `Reserve ${title}`
-      : `Sign in to reserve ${title}`;
+      ? fill(dict.books.reserve, { title })
+      : fill(dict.books.signInToReserve, { title });
 
   return (
     <button

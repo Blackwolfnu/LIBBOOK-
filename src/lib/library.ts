@@ -1,4 +1,7 @@
 import type { Library } from "@/lib/api";
+import type { Dictionary } from "@/lib/i18n/en";
+import { fill } from "@/lib/i18n/fill";
+import { localeTag, type Locale } from "@/lib/i18n/locales";
 
 const LIBRARY_TIME_ZONE = "Asia/Kolkata";
 
@@ -56,10 +59,10 @@ export function getOpenStatus(openingHours: string, now = new Date()): OpenStatu
   return current >= range.open || current < range.close ? "open" : "closed";
 }
 
-export function openStatusLabel(status: OpenStatus): string {
-  if (status === "open") return "Open now";
-  if (status === "closed") return "Closed now";
-  return "Hours listed";
+export function openStatusLabel(status: OpenStatus, dict: Dictionary): string {
+  if (status === "open") return dict.libraries.openNow;
+  if (status === "closed") return dict.libraries.closedNow;
+  return dict.libraries.hoursListed;
 }
 
 export function formatLibraryPlace(library: Pick<Library, "address" | "city">): string {
@@ -82,9 +85,9 @@ export function mapsDirectionsUrl(
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
 }
 
-export function formatCopyCount(count: number): string {
-  if (count <= 0) return "Currently unavailable";
-  return count === 1 ? "1 copy available" : `${count} copies available`;
+export function formatCopyCount(count: number, dict: Dictionary): string {
+  if (count <= 0) return dict.books.unavailable;
+  return count === 1 ? dict.books.oneCopy : fill(dict.books.copies, { count });
 }
 
 export function copiesAfterReserve(previous: number, reported: number): number {
@@ -92,8 +95,8 @@ export function copiesAfterReserve(previous: number, reported: number): number {
   return Math.max(0, previous - 1);
 }
 
-export function formatBookingTime(value: string): string {
-  const parts = new Intl.DateTimeFormat("en-GB", {
+export function formatBookingTime(value: string, locale: Locale = "en"): string {
+  const parts = new Intl.DateTimeFormat(localeTag(locale), {
     timeZone: LIBRARY_TIME_ZONE,
     day: "2-digit",
     month: "short",
@@ -106,5 +109,7 @@ export function formatBookingTime(value: string): string {
   const read = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
 
-  return `${read("day")} ${read("month")} ${read("year")}, ${read("hour")}:${read("minute")} ${read("dayPeriod").toLowerCase()}`;
+  const period = read("dayPeriod");
+  const periodText = locale === "en" ? period.toLowerCase() : period;
+  return `${read("day")} ${read("month")} ${read("year")}, ${read("hour")}:${read("minute")} ${periodText}`;
 }
