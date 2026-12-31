@@ -41,6 +41,9 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
   const problem = passwordProblem(password);
   if (problem) return { error: problem, values };
   if (password !== confirmPassword) return { error: "Passwords do not match.", values };
+  if (text(formData, "acceptTerms") !== "on") {
+    return { error: "Please agree to the Terms and Conditions.", values };
+  }
 
   const supabase = await createAuthClient();
   const siteUrl = await getSiteUrl();
@@ -79,6 +82,9 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
 
   if (!EMAIL_PATTERN.test(email) || !password) {
     return { error: "Enter your email and password.", values };
+  }
+  if (text(formData, "acceptTerms") !== "on") {
+    return { error: "Please agree to the Terms and Conditions.", values };
   }
 
   const supabase = await createAuthClient();

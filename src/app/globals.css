@@ -1154,6 +1154,115 @@ footer a:hover {
   font-size: 16px;
 }
 
+.auth-terms {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.auth-terms input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.auth-terms label {
+  display: inline;
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auth-terms a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.terms-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+}
+
+.terms-toc {
+  position: sticky;
+  top: 96px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 18px 20px;
+}
+
+.terms-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.terms-toc a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.terms-toc a:hover {
+  color: var(--accent);
+}
+
+.terms-body {
+  display: grid;
+  gap: 28px;
+}
+
+.terms-section {
+  scroll-margin-top: 96px;
+}
+
+.terms-section h2 {
+  margin-bottom: 12px;
+}
+
+.terms-section p,
+.terms-section li {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.terms-section p {
+  margin: 0 0 12px;
+}
+
+.terms-section ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.terms-section a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.terms-section .primary-btn {
+  color: #fff;
+}
+
+.terms-section .secondary-btn {
+  color: var(--accent);
+}
+
 .seat-summary {
   margin: 0;
   color: var(--ink);
@@ -1225,9 +1334,14 @@ footer a:hover {
   .split-section,
   .library-panels,
   .about-split,
+  .terms-layout,
   .auth-page {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+
+  .terms-toc {
+    position: static;
   }
 
   .auth-art {

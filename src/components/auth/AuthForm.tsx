@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import type { AuthFormState } from "@/app/actions/auth";
 
@@ -24,6 +25,8 @@ type AuthFormProps = {
   hidden?: Record<string, string>;
   /** Hide the form once a success message is shown (e.g. "check your email"). */
   hideOnSuccess?: boolean;
+  /** Require agreement to the Terms and Conditions before submit. */
+  requireTerms?: boolean;
 };
 
 export default function AuthForm({
@@ -33,6 +36,7 @@ export default function AuthForm({
   pendingLabel = "Please wait...",
   hidden,
   hideOnSuccess = false,
+  requireTerms = false,
 }: AuthFormProps) {
   const [state, formAction, pending] = useActionState(action, undefined);
 
@@ -69,6 +73,23 @@ export default function AuthForm({
           </div>
         );
       })}
+
+      {requireTerms ? (
+        <div className="auth-terms">
+          <input
+            id="auth-acceptTerms"
+            type="checkbox"
+            name="acceptTerms"
+            value="on"
+            required
+            aria-label="I agree to the Terms and Conditions"
+          />
+          <span>
+            <label htmlFor="auth-acceptTerms">I agree to the </label>
+            <Link href="/terms">Terms and Conditions</Link>
+          </span>
+        </div>
+      ) : null}
 
       {state?.error ? (
         <p className="auth-message error" role="alert">

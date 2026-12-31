@@ -41,6 +41,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         submitLabel="Sign in"
         pendingLabel="Signing in..."
         hidden={{ next }}
+        requireTerms
         fields={[
           { name: "email", label: "Email", type: "email", autoComplete: "email" },
           {

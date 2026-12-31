@@ -12,6 +12,7 @@ export default function Footer() {
       <div className="footer-links">
         <Link href="/about">About</Link>
         <Link href="/contact">Contact us</Link>
+        <Link href="/terms">Terms and Conditions</Link>
         <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">
           Covers from Open Library
         </a>

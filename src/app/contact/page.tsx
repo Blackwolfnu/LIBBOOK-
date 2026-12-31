@@ -32,6 +32,9 @@ export default async function ContactPage() {
           <Link className="secondary-btn about-secondary" href="/about">
             About Book-Radar
           </Link>
+          <Link className="secondary-btn about-secondary" href="/terms">
+            Terms and Conditions
+          </Link>
         </div>
       </section>
 

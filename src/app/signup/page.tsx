@@ -24,6 +24,7 @@ export default function SignupPage() {
         submitLabel="Create account"
         pendingLabel="Creating account..."
         hideOnSuccess
+        requireTerms
         fields={[
           { name: "fullName", label: "Full name", autoComplete: "name" },
           { name: "email", label: "Email", type: "email", autoComplete: "email" },
